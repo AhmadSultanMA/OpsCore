@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { writeAuditLog } from "@/lib/audit";
 import {
   APPLICATION_DETAIL_SELECT,
+  APPLICATION_LIST_SELECT,
   buildApplicationSearchText,
 } from "@/lib/dossier-search";
 import { isProjectActive } from "@/lib/project-helpers";
@@ -125,7 +126,7 @@ export async function GET(req: Request) {
     const rows = await db.application.findMany({
       where: andConditions.length > 0 ? { AND: andConditions } : undefined,
       orderBy: [{ criticality: "asc" }, { name: "asc" }],
-      select: APPLICATION_DETAIL_SELECT,
+      select: APPLICATION_LIST_SELECT,
     });
 
     const qLower = q?.toLowerCase() ?? "";
@@ -157,8 +158,13 @@ export async function GET(req: Request) {
             }))
         : [];
 
+      const { projects: _projects, ...rest } = app;
+      void _projects;
+
       return {
-        ...app,
+        ...rest,
+        blockCount: app.dossierBlockCount,
+        extraEditorsCount: app.editors.length,
         projectCount,
         activeProjectCount,
         matchedProjects,
@@ -304,6 +310,7 @@ export async function POST(req: Request) {
           status: payload.status,
           criticality: payload.criticality,
           dossierBlocks: [],
+          dossierBlockCount: 0,
           searchText,
           archivedAt: payload.status === "ARCHIVED" ? new Date() : null,
           createdById: actor.id,

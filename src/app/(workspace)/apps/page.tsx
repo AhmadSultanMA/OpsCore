@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { APPLICATION_DETAIL_SELECT } from "@/lib/dossier-search";
+import { APPLICATION_LIST_SELECT } from "@/lib/dossier-search";
 import { isProjectActive } from "@/lib/project-helpers";
 import {
   canEditApplication,
@@ -34,28 +34,18 @@ export default async function ApplicationsPage({
       ? parsedStatus.data
       : "ALL";
 
-  const rawSquads = isAdmin
-    ? await db.squad.findMany({
-        where: { isActive: true },
-        orderBy: { code: "asc" },
-        select: {
-          id: true,
-          code: true,
-          name: true,
-          unit: { select: { code: true } },
-          teamLead: {
-            select: {
-              id: true,
-              username: true,
-              displayName: true,
-              isActive: true,
-            },
-          },
-        },
-      })
-    : isTeamLead && user.squadId
-      ? await db.squad.findMany({
-          where: { id: user.squadId, isActive: true },
+  const rawSquadId = query.squadId?.trim();
+  const requestedAdminSquadId =
+    isAdmin && rawSquadId && rawSquadId !== "ALL" ? rawSquadId : undefined;
+  const effectiveSquadId = isAdmin
+    ? requestedAdminSquadId
+    : user.squadId ?? undefined;
+
+  const [rawSquads, rawApps] = await Promise.all([
+    isAdmin
+      ? db.squad.findMany({
+          where: { isActive: true },
+          orderBy: { code: "asc" },
           select: {
             id: true,
             code: true,
@@ -71,23 +61,28 @@ export default async function ApplicationsPage({
             },
           },
         })
-      : [];
-
-  const validSquadIds = new Set(rawSquads.map((s) => s.id));
-  const rawSquadId = query.squadId?.trim();
-  const initialSquadFilter =
-    isAdmin && rawSquadId && validSquadIds.has(rawSquadId) ? rawSquadId : "ALL";
-
-  const effectiveSquadId = isAdmin
-    ? initialSquadFilter !== "ALL"
-      ? initialSquadFilter
-      : undefined
-    : user.squadId ?? undefined;
-
-  const rawApps =
+      : isTeamLead && user.squadId
+        ? db.squad.findMany({
+            where: { id: user.squadId, isActive: true },
+            select: {
+              id: true,
+              code: true,
+              name: true,
+              unit: { select: { code: true } },
+              teamLead: {
+                select: {
+                  id: true,
+                  username: true,
+                  displayName: true,
+                  isActive: true,
+                },
+              },
+            },
+          })
+        : Promise.resolve([]),
     !isAdmin && !user.squadId
-      ? []
-      : await db.application.findMany({
+      ? Promise.resolve([])
+      : db.application.findMany({
           where: {
             ...(effectiveSquadId ? { squadId: effectiveSquadId } : {}),
             ...(initialStatusFilter === "ARCHIVED"
@@ -97,8 +92,15 @@ export default async function ApplicationsPage({
                 : { archivedAt: null, status: { not: "ARCHIVED" } }),
           },
           orderBy: [{ criticality: "asc" }, { name: "asc" }],
-          select: APPLICATION_DETAIL_SELECT,
-        });
+          select: APPLICATION_LIST_SELECT,
+        }),
+  ]);
+
+  const validSquadIds = new Set(rawSquads.map((s) => s.id));
+  const initialSquadFilter =
+    requestedAdminSquadId && validSquadIds.has(requestedAdminSquadId)
+      ? requestedAdminSquadId
+      : "ALL";
 
   const initialApps: AppListItem[] = rawApps.map((app) => {
     const canManageAccess = canManageApplicationAccess(user, app);
@@ -116,7 +118,7 @@ export default async function ApplicationsPage({
       criticality: app.criticality,
       version: app.version,
       archivedAt: app.archivedAt ? app.archivedAt.toISOString() : null,
-      blockCount: Array.isArray(app.dossierBlocks) ? app.dossierBlocks.length : 0,
+      blockCount: app.dossierBlockCount,
       projectCount: app.projects.length,
       activeProjectCount: app.projects.filter((p) =>
         isProjectActive(p.status, p.archivedAt)

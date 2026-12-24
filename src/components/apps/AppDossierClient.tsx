@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -22,16 +23,40 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { SecretWarningBanner } from "@/components/ui/SecretWarningBanner";
 import { useToast } from "@/components/ui/Toast";
 import { BlockRenderer } from "./BlockRenderer";
-import { DossierBlockEditor } from "./DossierBlockEditor";
-import { AccessDrawer, type SquadMemberOption } from "./AccessDrawer";
-import {
-  AppProjectsTab,
-  type AppProjectRecord,
-} from "./AppProjectsTab";
-import {
-  AppActivitiesTab,
-  type AppScopedActivityItem,
-} from "./AppActivitiesTab";
+import type { SquadMemberOption } from "./AccessDrawer";
+import type { AppProjectRecord } from "./AppProjectsTab";
+import type { AppScopedActivityItem } from "./AppActivitiesTab";
+
+const DossierBlockEditor = dynamic(
+  () => import("./DossierBlockEditor").then((m) => m.DossierBlockEditor),
+  {
+    loading: () => (
+      <div className="h-40 animate-pulse rounded-xl border border-slate-200 bg-white" />
+    ),
+  }
+);
+
+const AccessDrawer = dynamic(() =>
+  import("./AccessDrawer").then((m) => m.AccessDrawer)
+);
+
+const AppProjectsTab = dynamic(
+  () => import("./AppProjectsTab").then((m) => m.AppProjectsTab),
+  {
+    loading: () => (
+      <div className="h-48 animate-pulse rounded-xl border border-slate-200 bg-white" />
+    ),
+  }
+);
+
+const AppActivitiesTab = dynamic(
+  () => import("./AppActivitiesTab").then((m) => m.AppActivitiesTab),
+  {
+    loading: () => (
+      <div className="h-48 animate-pulse rounded-xl border border-slate-200 bg-white" />
+    ),
+  }
+);
 
 export type AppDetailTab = "dossier" | "projects" | "activities";
 
@@ -776,7 +801,7 @@ export function AppDossierClient({
         />
       )}
 
-      {app.canManageAccess && (
+      {app.canManageAccess && drawerOpen && (
         <AccessDrawer
           open={drawerOpen}
           appId={app.id}

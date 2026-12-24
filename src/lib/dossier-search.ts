@@ -92,6 +92,7 @@ export const APPLICATION_DETAIL_SELECT = {
   status: true,
   criticality: true,
   dossierBlocks: true,
+  dossierBlockCount: true,
   version: true,
   archivedAt: true,
   createdById: true,
@@ -169,6 +170,79 @@ export const APPLICATION_DETAIL_SELECT = {
       id: true,
       username: true,
       displayName: true,
+    },
+  },
+  projects: {
+    where: { archivedAt: null },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      status: true,
+      archivedAt: true,
+    },
+  },
+} satisfies Prisma.ApplicationSelect;
+
+/**
+ * Lean projection for GET /api/apps and /apps directory SSR:
+ * omits full `dossierBlocks` JSON and heavy relation rows.
+ */
+export const APPLICATION_LIST_SELECT = {
+  id: true,
+  code: true,
+  name: true,
+  aliases: true,
+  summary: true,
+  squadId: true,
+  ownerTeamLeadId: true,
+  sme1Id: true,
+  sme2Id: true,
+  status: true,
+  criticality: true,
+  dossierBlockCount: true,
+  version: true,
+  archivedAt: true,
+  updatedAt: true,
+  squad: {
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      unit: {
+        select: {
+          id: true,
+          code: true,
+          name: true,
+        },
+      },
+    },
+  },
+  ownerTeamLead: {
+    select: {
+      id: true,
+      username: true,
+      displayName: true,
+    },
+  },
+  sme1: {
+    select: {
+      id: true,
+      username: true,
+      displayName: true,
+    },
+  },
+  sme2: {
+    select: {
+      id: true,
+      username: true,
+      displayName: true,
+    },
+  },
+  editors: {
+    select: {
+      userId: true,
     },
   },
   projects: {

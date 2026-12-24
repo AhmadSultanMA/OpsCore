@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   KeyRound,
   Pencil,
@@ -67,6 +67,7 @@ export function UserTable({
   const { toast } = useToast();
   const [users, setUsers] = useState<UserRecord[]>(initialUsers);
   const [query, setQuery] = useState(initialQuery);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
   const [squadFilter, setSquadFilter] = useState(
     mode === "admin" ? initialSquadFilter : "ALL"
   );
@@ -74,6 +75,13 @@ export function UserTable({
   const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">(
     initialStatusFilter
   );
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 260);
+    return () => clearTimeout(timer);
+  }, [query]);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserRecord | null>(null);
@@ -87,7 +95,7 @@ export function UserTable({
   );
 
   const filteredUsers = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
     return users.filter((u) => {
       if (q) {
         const hay = `${u.username} ${u.displayName} ${u.email ?? ""}`.toLowerCase();
@@ -105,7 +113,7 @@ export function UserTable({
       if (statusFilter === "INACTIVE" && u.isActive) return false;
       return true;
     });
-  }, [users, query, mode, squadFilter, roleFilter, statusFilter]);
+  }, [users, debouncedQuery, mode, squadFilter, roleFilter, statusFilter]);
 
   function canRowBeManaged(target: UserRecord): boolean {
     if (mode === "admin") return true;

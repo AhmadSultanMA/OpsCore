@@ -90,7 +90,9 @@ export function AppsDirectory({
             criticality: AppListItem["criticality"];
             version: number;
             archivedAt?: string | null;
+            blockCount?: number;
             dossierBlocks?: unknown;
+            extraEditorsCount?: number;
             projectCount?: number;
             activeProjectCount?: number;
             matchedProjects?: AppListItem["matchedProjects"];
@@ -112,9 +114,12 @@ export function AppsDirectory({
             criticality: raw.criticality,
             version: raw.version,
             archivedAt: raw.archivedAt ?? null,
-            blockCount: Array.isArray(raw.dossierBlocks)
-              ? raw.dossierBlocks.length
-              : 0,
+            blockCount:
+              typeof raw.blockCount === "number"
+                ? raw.blockCount
+                : Array.isArray(raw.dossierBlocks)
+                  ? raw.dossierBlocks.length
+                  : 0,
             projectCount: typeof raw.projectCount === "number" ? raw.projectCount : 0,
             activeProjectCount:
               typeof raw.activeProjectCount === "number"
@@ -127,9 +132,12 @@ export function AppsDirectory({
             ownerTeamLead: raw.ownerTeamLead,
             sme1: raw.sme1 ?? null,
             sme2: raw.sme2 ?? null,
-            extraEditorsCount: Array.isArray(raw.editors)
-              ? raw.editors.length
-              : 0,
+            extraEditorsCount:
+              typeof raw.extraEditorsCount === "number"
+                ? raw.extraEditorsCount
+                : Array.isArray(raw.editors)
+                  ? raw.editors.length
+                  : 0,
             canEdit: raw.canEdit,
             canManageAccess: raw.canManageAccess,
           })
@@ -146,7 +154,7 @@ export function AppsDirectory({
       } finally {
         setLoading(false);
       }
-    }, 220);
+    }, 280);
 
     return () => {
       clearTimeout(timer);

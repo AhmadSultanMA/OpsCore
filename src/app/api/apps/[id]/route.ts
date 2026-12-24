@@ -259,7 +259,10 @@ export async function PATCH(
             ? { criticality: payload.criticality }
             : {}),
           ...(normalizedBlocks !== undefined
-            ? { dossierBlocks: normalizedBlocks }
+            ? {
+                dossierBlocks: normalizedBlocks,
+                dossierBlockCount: normalizedBlocks.length,
+              }
             : {}),
           searchText: nextSearchText,
           updatedById: user.id,

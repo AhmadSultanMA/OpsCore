@@ -33,100 +33,89 @@ export default async function DashboardPage() {
 
   // 1. ADMIN (Department Head — Pak Suhendra): 4-Squad Operational Overview
   if (user.role === "ADMIN") {
-    const [squads, activeUserCount, pendingReports, recentHighlights] =
-      await Promise.all([
-        db.squad.findMany({
-          where: { isActive: true },
-          orderBy: { code: "asc" },
-          select: {
-            id: true,
-            code: true,
-            name: true,
-            unit: { select: { code: true, name: true } },
-            teamLead: { select: { id: true, displayName: true, username: true } },
-            members: {
-              where: { isActive: true },
-              select: { id: true },
-            },
-            applications: {
-              where: { archivedAt: null, status: "ACTIVE" },
-              select: { id: true },
-            },
-            weeklyReports: {
-              where: { status: "SUBMITTED" },
-              orderBy: { submittedAt: "asc" },
-              select: { id: true },
+    const [
+      squads,
+      activeUserCount,
+      pendingReports,
+      recentHighlights,
+      allHighlightedItems,
+    ] = await Promise.all([
+      db.squad.findMany({
+        where: { isActive: true },
+        orderBy: { code: "asc" },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          unit: { select: { code: true, name: true } },
+          teamLead: { select: { id: true, displayName: true, username: true } },
+          members: {
+            where: { isActive: true },
+            select: { id: true },
+          },
+          applications: {
+            where: { archivedAt: null, status: "ACTIVE" },
+            select: { id: true },
+          },
+          weeklyReports: {
+            where: { status: "SUBMITTED" },
+            orderBy: { submittedAt: "asc" },
+            select: { id: true },
+          },
+        },
+      }),
+      db.user.count({ where: { isActive: true } }),
+      db.weeklyReport.findMany({
+        where: { status: "SUBMITTED" },
+        orderBy: { submittedAt: "asc" },
+        select: {
+          id: true,
+          weekKey: true,
+          periodLabel: true,
+          executiveSummary: true,
+          submissionCount: true,
+          updateNote: true,
+          squad: { select: { code: true, name: true } },
+          submittedBy: { select: { displayName: true } },
+          items: {
+            select: { id: true, isHighlight: true, addedInRound: true },
+          },
+        },
+      }),
+      db.weeklyReportItem.findMany({
+        where: { isHighlight: true },
+        orderBy: { updatedAt: "desc" },
+        take: 5,
+        select: {
+          id: true,
+          weeklyReportId: true,
+          highlightReason: true,
+          statusThisWeek: true,
+          application: { select: { code: true } },
+          weeklyReport: {
+            select: {
+              weekKey: true,
+              status: true,
+              squad: { select: { code: true } },
             },
           },
-        }),
-        db.user.count({ where: { isActive: true } }),
-        db.weeklyReport.findMany({
-          where: { status: "SUBMITTED" },
-          orderBy: { submittedAt: "asc" },
-          select: {
-            id: true,
-            weekKey: true,
-            periodLabel: true,
-            executiveSummary: true,
-            submissionCount: true,
-            updateNote: true,
-            squad: { select: { code: true, name: true } },
-            submittedBy: { select: { displayName: true } },
-            items: {
-              select: { id: true, isHighlight: true, addedInRound: true },
-            },
+          dailyActivity: {
+            select: { title: true, isSelfApproved: true },
           },
-        }),
-        db.weeklyReportItem.findMany({
-          where: { isHighlight: true },
-          orderBy: { updatedAt: "desc" },
-          take: 5,
-          select: {
-            id: true,
-            weeklyReportId: true,
-            highlightReason: true,
-            statusThisWeek: true,
-            application: { select: { code: true } },
-            weeklyReport: {
-              select: {
-                weekKey: true,
-                status: true,
-                squad: { select: { code: true } },
-              },
-            },
-            dailyActivity: {
-              select: { title: true, isSelfApproved: true },
-            },
-          },
-        }),
-      ]);
+        },
+      }),
+      db.weeklyReportItem.findMany({
+        where: { isHighlight: true },
+        select: {
+          weeklyReport: { select: { squadId: true } },
+        },
+      }),
+    ]);
 
-    const highlightCountsBySquad = await db.weeklyReportItem.groupBy({
-      by: ["weeklyReportId"],
-      where: { isHighlight: true },
-      _count: { _all: true },
-    });
-
-    const reportIds = highlightCountsBySquad.map((g) => g.weeklyReportId);
-    const reportsForGroup =
-      reportIds.length > 0
-        ? await db.weeklyReport.findMany({
-            where: { id: { in: reportIds } },
-            select: { id: true, squadId: true },
-          })
-        : [];
-    const squadByReport = new Map(
-      reportsForGroup.map((r) => [r.id, r.squadId])
-    );
     const highlightsPerSquad = new Map<string, number>();
-    for (const g of highlightCountsBySquad) {
-      const sqId = squadByReport.get(g.weeklyReportId);
-      if (sqId) {
-        highlightsPerSquad.set(
-          sqId,
-          (highlightsPerSquad.get(sqId) ?? 0) + g._count._all
-        );
-      }
+    for (const item of allHighlightedItems) {
+      const sqId = item.weeklyReport.squadId;
+      highlightsPerSquad.set(sqId, (highlightsPerSquad.get(sqId) ?? 0) + 1);
     }
 
     const matrixRows = squads.map((sq) => {

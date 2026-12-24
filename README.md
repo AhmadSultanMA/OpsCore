@@ -115,12 +115,20 @@ BASE_URL="http://127.0.0.1:3000" node --env-file=.env ./node_modules/tsx/dist/cl
    sudo systemctl enable --now it-ops-app-hub
    curl -fsS http://127.0.0.1:3000/api/health
    ```
-5. **Configure NGINX reverse proxy (HTTPS):**
+5. **Configure NGINX reverse proxy (HTTPS, Gzip & Static Asset Caching):**
    - Copy `deploy/nginx.conf.example` to `/etc/nginx/sites-available/it-ops-app-hub.conf`, set your internal `server_name` and TLS certificate paths, test with `sudo nginx -t`, and reload NGINX (`sudo systemctl reload nginx`).
+   - `deploy/nginx.conf.example` enables `gzip on` for JSON/JS/CSS/HTML payloads and serves `/_next/static/` with `Cache-Control: public, max-age=31536000, immutable` so hashed static bundles stay cached across navigations.
 
 ---
 
-## 5. PostgreSQL Backup & Restore
+## 5. Session Table Housekeeping & PostgreSQL Backup / Restore
+
+### Session Housekeeping
+Expired sessions are pruned opportunistically during login (`createSession`). For low-login periods or scheduled maintenance (e.g., weekly `cron` / `systemd` timer), run:
+
+```bash
+psql "$DATABASE_URL" -c 'DELETE FROM "Session" WHERE "expiresAt" <= NOW();'
+```
 
 ### Create a compressed custom-format backup
 ```bash

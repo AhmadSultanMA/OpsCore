@@ -16,35 +16,31 @@ export default async function ActivitiesPage({
   const query = await searchParams;
   const isAdmin = user.role === "ADMIN";
 
-  const squads = isAdmin
-    ? await db.squad.findMany({
-        where: { isActive: true },
-        orderBy: { code: "asc" },
-        select: { id: true, code: true, name: true },
-      })
-    : [];
-
-  const validSquadIds = new Set(squads.map((s) => s.id));
   const rawSquadId = query.squadId?.trim();
-  const initialSquadFilter =
-    isAdmin && rawSquadId && validSquadIds.has(rawSquadId) ? rawSquadId : "ALL";
-
+  const requestedAdminSquadId =
+    isAdmin && rawSquadId && rawSquadId !== "ALL" ? rawSquadId : undefined;
   const squadScope = isAdmin
-    ? initialSquadFilter !== "ALL"
-      ? initialSquadFilter
-      : undefined
+    ? requestedAdminSquadId
     : user.squadId ?? "__NONE__";
 
-  const [total, rawActivities, apps, projects, members] = await Promise.all([
-    !isAdmin && !user.squadId
-      ? Promise.resolve(0)
-      : db.dailyActivity.count({
-          where: squadScope ? { squadId: squadScope } : undefined,
-        }),
-    !isAdmin && !user.squadId
-      ? Promise.resolve([])
-      : db.dailyActivity.findMany({
-          where: squadScope ? { squadId: squadScope } : undefined,
+  const [squads, total, rawActivities, apps, projects, members] =
+    await Promise.all([
+      isAdmin
+        ? db.squad.findMany({
+            where: { isActive: true },
+            orderBy: { code: "asc" },
+            select: { id: true, code: true, name: true },
+          })
+        : Promise.resolve([]),
+      !isAdmin && !user.squadId
+        ? Promise.resolve(0)
+        : db.dailyActivity.count({
+            where: squadScope ? { squadId: squadScope } : undefined,
+          }),
+      !isAdmin && !user.squadId
+        ? Promise.resolve([])
+        : db.dailyActivity.findMany({
+            where: squadScope ? { squadId: squadScope } : undefined,
           orderBy: [{ activityDate: "desc" }, { updatedAt: "desc" }],
           take: 25,
           select: {
@@ -146,6 +142,12 @@ export default async function ActivitiesPage({
           },
         }),
   ]);
+
+  const validSquadIds = new Set(squads.map((s) => s.id));
+  const initialSquadFilter =
+    requestedAdminSquadId && validSquadIds.has(requestedAdminSquadId)
+      ? requestedAdminSquadId
+      : "ALL";
 
   const initialActivities: ActivityRecord[] = rawActivities.map((a) => ({
     ...a,

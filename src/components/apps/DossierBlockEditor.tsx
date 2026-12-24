@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowDown,
@@ -104,167 +104,58 @@ function buildEmptyBlock(type: DossierBlock["type"], order: number): DossierBloc
   }
 }
 
-export interface DossierBlockEditorProps {
-  blocks: DossierBlock[];
-  onChange: (next: DossierBlock[]) => void;
-  disabled?: boolean;
+function reindexBlocks(list: DossierBlock[]): DossierBlock[] {
+  return list.map((b, index) => ({ ...b, order: index }));
 }
 
-export function DossierBlockEditor({
-  blocks,
-  onChange,
-  disabled = false,
-}: DossierBlockEditorProps) {
-  const [previewIds, setPreviewIds] = useState<Record<string, boolean>>({});
-  const [highlightedBlockId, setHighlightedBlockId] = useState<string | null>(
-    null
-  );
-  const [pendingFocusId, setPendingFocusId] = useState<string | null>(null);
-  const titleInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
-  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+interface DossierBlockCardProps {
+  block: DossierBlock;
+  index: number;
+  isFirst: boolean;
+  isLast: boolean;
+  isHighlighted: boolean;
+  isPreview: boolean;
+  disabled: boolean;
+  onUpdateById: (id: string, nextBlock: DossierBlock) => void;
+  onMoveById: (id: string, direction: -1 | 1) => void;
+  onRemoveById: (id: string) => void;
+  onSetPreview: (id: string, preview: boolean) => void;
+  onTitleRef: (id: string, el: HTMLInputElement | null) => void;
+}
 
-  useEffect(() => {
-    return () => {
-      if (highlightTimerRef.current) {
-        clearTimeout(highlightTimerRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!pendingFocusId) return;
-    const input = titleInputRefs.current[pendingFocusId];
-    if (input) {
-      input.focus();
-      input.select();
-      setPendingFocusId(null);
-    }
-  }, [pendingFocusId, blocks]);
-
-  function reindex(list: DossierBlock[]): DossierBlock[] {
-    return list.map((b, index) => ({ ...b, order: index }));
-  }
-
-  function addBlock(type: DossierBlock["type"]) {
-    const newBlock = buildEmptyBlock(type, 0);
-    onChange(reindex([newBlock, ...blocks]));
-    setPendingFocusId(newBlock.id);
-    setHighlightedBlockId(newBlock.id);
-    if (highlightTimerRef.current) {
-      clearTimeout(highlightTimerRef.current);
-    }
-    highlightTimerRef.current = setTimeout(() => {
-      setHighlightedBlockId((curr) => (curr === newBlock.id ? null : curr));
-    }, 1500);
-  }
-
-  function updateBlock(index: number, nextBlock: DossierBlock) {
-    const copy = [...blocks];
-    copy[index] = nextBlock;
-    onChange(reindex(copy));
-  }
-
-  function moveBlock(index: number, direction: -1 | 1) {
-    const target = index + direction;
-    if (target < 0 || target >= blocks.length) return;
-    const copy = [...blocks];
-    [copy[index], copy[target]] = [copy[target], copy[index]];
-    onChange(reindex(copy));
-  }
-
-  function removeBlock(index: number) {
-    onChange(reindex(blocks.filter((_, i) => i !== index)));
+const DossierBlockCard = memo(function DossierBlockCard({
+  block,
+  index,
+  isFirst,
+  isLast,
+  isHighlighted,
+  isPreview,
+  disabled,
+  onUpdateById,
+  onMoveById,
+  onRemoveById,
+  onSetPreview,
+  onTitleRef,
+}: DossierBlockCardProps) {
+  function updateBlock(_idx: number, nextBlock: DossierBlock) {
+    onUpdateById(block.id, nextBlock);
   }
 
   return (
-    <div className="space-y-4">
-      {/* Add block toolbar */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-        <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
-          Add block:
-        </span>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={disabled}
-          onClick={() => addBlock("MARKDOWN")}
-        >
-          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-          Markdown
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={disabled}
-          onClick={() => addBlock("KEY_VALUE")}
-        >
-          <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-          Key / Value
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={disabled}
-          onClick={() => addBlock("LINK_CARD")}
-        >
-          <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Link Card
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={disabled}
-          onClick={() => addBlock("CONTACT")}
-        >
-          <Users className="h-3.5 w-3.5" aria-hidden="true" />
-          Contacts
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={disabled}
-          onClick={() => addBlock("MILESTONE")}
-        >
-          <Milestone className="h-3.5 w-3.5" aria-hidden="true" />
-          Milestones
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={disabled}
-          onClick={() => addBlock("INCIDENT_NOTE")}
-        >
-          <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-          Incident Note
-        </Button>
-      </div>
-
-      {blocks.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-          No dossier blocks yet. Choose a block type above to add architecture
-          notes, non-secret endpoints, external link cards, contacts, milestones,
-          or incident references.
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {blocks.map((block, index) => (
-            <div
-              key={block.id}
-              className={`rounded-xl border bg-white p-4 space-y-3 transition-all duration-300 ${
-                highlightedBlockId === block.id
-                  ? "border-teal-500 ring-2 ring-teal-500/40"
-                  : "border-slate-200"
-              }`}
-            >
+    <div
+      className={`rounded-xl border bg-white p-4 space-y-3 transition-all duration-300 ${
+        isHighlighted
+          ? "border-teal-500 ring-2 ring-teal-500/40"
+          : "border-slate-200"
+      }`}
+    >
               {/* Block header & reorder controls */}
               <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
                 <Badge variant="primary" size="sm">
                   {block.type.replace("_", " ")}
                 </Badge>
                 <input
-                  ref={(el) => {
-                    titleInputRefs.current[block.id] = el;
-                  }}
+                  ref={(el) => onTitleRef(block.id, el)}
                   type="text"
                   disabled={disabled}
                   value={block.title}
@@ -278,8 +169,8 @@ export function DossierBlockEditor({
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    disabled={disabled || index === 0}
-                    onClick={() => moveBlock(index, -1)}
+                    disabled={disabled || isFirst}
+                    onClick={() => onMoveById(block.id, -1)}
                     aria-label="Move block up"
                     title="Move up"
                     className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
@@ -288,8 +179,8 @@ export function DossierBlockEditor({
                   </button>
                   <button
                     type="button"
-                    disabled={disabled || index === blocks.length - 1}
-                    onClick={() => moveBlock(index, 1)}
+                    disabled={disabled || isLast}
+                    onClick={() => onMoveById(block.id, 1)}
                     aria-label="Move block down"
                     title="Move down"
                     className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
@@ -299,7 +190,7 @@ export function DossierBlockEditor({
                   <button
                     type="button"
                     disabled={disabled}
-                    onClick={() => removeBlock(index)}
+                    onClick={() => onRemoveById(block.id)}
                     aria-label="Remove block"
                     title="Remove block"
                     className="rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
@@ -320,11 +211,9 @@ export function DossierBlockEditor({
                     <div className="inline-flex rounded-lg border border-slate-200 p-0.5 text-xs">
                       <button
                         type="button"
-                        onClick={() =>
-                          setPreviewIds((p) => ({ ...p, [block.id]: false }))
-                        }
+                        onClick={() => onSetPreview(block.id, false)}
                         className={`rounded-md px-2.5 py-1 font-medium cursor-pointer ${
-                          !previewIds[block.id]
+                          !isPreview
                             ? "bg-teal-700 text-white"
                             : "text-slate-600 hover:text-slate-900"
                         }`}
@@ -333,11 +222,9 @@ export function DossierBlockEditor({
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
-                          setPreviewIds((p) => ({ ...p, [block.id]: true }))
-                        }
+                        onClick={() => onSetPreview(block.id, true)}
                         className={`rounded-md px-2.5 py-1 font-medium cursor-pointer ${
-                          previewIds[block.id]
+                          isPreview
                             ? "bg-teal-700 text-white"
                             : "text-slate-600 hover:text-slate-900"
                         }`}
@@ -347,7 +234,7 @@ export function DossierBlockEditor({
                     </div>
                   </div>
 
-                  {previewIds[block.id] ? (
+                  {isPreview ? (
                     <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
                       <SafeMarkdown content={block.body} />
                     </div>
@@ -782,7 +669,189 @@ export function DossierBlockEditor({
                   </div>
                 </div>
               )}
-            </div>
+    </div>
+  );
+});
+
+export interface DossierBlockEditorProps {
+  blocks: DossierBlock[];
+  onChange: (next: DossierBlock[]) => void;
+  disabled?: boolean;
+}
+
+export function DossierBlockEditor({
+  blocks,
+  onChange,
+  disabled = false,
+}: DossierBlockEditorProps) {
+  const [previewIds, setPreviewIds] = useState<Record<string, boolean>>({});
+  const [highlightedBlockId, setHighlightedBlockId] = useState<string | null>(
+    null
+  );
+  const [pendingFocusId, setPendingFocusId] = useState<string | null>(null);
+  const titleInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const blocksRef = useRef(blocks);
+  blocksRef.current = blocks;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) {
+        clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!pendingFocusId) return;
+    const input = titleInputRefs.current[pendingFocusId];
+    if (input) {
+      input.focus();
+      input.select();
+      setPendingFocusId(null);
+    }
+  }, [pendingFocusId, blocks]);
+
+  const handleTitleRef = useCallback(
+    (id: string, el: HTMLInputElement | null) => {
+      titleInputRefs.current[id] = el;
+    },
+    []
+  );
+
+  const handleSetPreview = useCallback((id: string, preview: boolean) => {
+    setPreviewIds((p) => (Boolean(p[id]) === preview ? p : { ...p, [id]: preview }));
+  }, []);
+
+  const handleUpdateById = useCallback(
+    (id: string, nextBlock: DossierBlock) => {
+      const curr = blocksRef.current;
+      const idx = curr.findIndex((b) => b.id === id);
+      if (idx === -1) return;
+      const copy = [...curr];
+      copy[idx] = { ...nextBlock, order: idx };
+      onChangeRef.current(copy);
+    },
+    []
+  );
+
+  const handleMoveById = useCallback((id: string, direction: -1 | 1) => {
+    const curr = blocksRef.current;
+    const idx = curr.findIndex((b) => b.id === id);
+    const target = idx + direction;
+    if (idx === -1 || target < 0 || target >= curr.length) return;
+    const copy = [...curr];
+    [copy[idx], copy[target]] = [copy[target], copy[idx]];
+    onChangeRef.current(reindexBlocks(copy));
+  }, []);
+
+  const handleRemoveById = useCallback((id: string) => {
+    const curr = blocksRef.current;
+    onChangeRef.current(reindexBlocks(curr.filter((b) => b.id !== id)));
+  }, []);
+
+  function addBlock(type: DossierBlock["type"]) {
+    const newBlock = buildEmptyBlock(type, 0);
+    onChange(reindexBlocks([newBlock, ...blocks]));
+    setPendingFocusId(newBlock.id);
+    setHighlightedBlockId(newBlock.id);
+    if (highlightTimerRef.current) {
+      clearTimeout(highlightTimerRef.current);
+    }
+    highlightTimerRef.current = setTimeout(() => {
+      setHighlightedBlockId((curr) => (curr === newBlock.id ? null : curr));
+    }, 1500);
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+          Add block:
+        </span>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={disabled}
+          onClick={() => addBlock("MARKDOWN")}
+        >
+          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+          Markdown
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={disabled}
+          onClick={() => addBlock("KEY_VALUE")}
+        >
+          <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+          Key / Value
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={disabled}
+          onClick={() => addBlock("LINK_CARD")}
+        >
+          <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+          Link Card
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={disabled}
+          onClick={() => addBlock("CONTACT")}
+        >
+          <Users className="h-3.5 w-3.5" aria-hidden="true" />
+          Contacts
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={disabled}
+          onClick={() => addBlock("MILESTONE")}
+        >
+          <Milestone className="h-3.5 w-3.5" aria-hidden="true" />
+          Milestones
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={disabled}
+          onClick={() => addBlock("INCIDENT_NOTE")}
+        >
+          <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+          Incident Note
+        </Button>
+      </div>
+
+      {blocks.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+          No dossier blocks yet. Choose a block type above to add architecture
+          notes, non-secret endpoints, external link cards, contacts, milestones,
+          or incident references.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {blocks.map((block, index) => (
+            <DossierBlockCard
+              key={block.id}
+              block={block}
+              index={index}
+              isFirst={index === 0}
+              isLast={index === blocks.length - 1}
+              isHighlighted={highlightedBlockId === block.id}
+              isPreview={Boolean(previewIds[block.id])}
+              disabled={disabled}
+              onUpdateById={handleUpdateById}
+              onMoveById={handleMoveById}
+              onRemoveById={handleRemoveById}
+              onSetPreview={handleSetPreview}
+              onTitleRef={handleTitleRef}
+            />
           ))}
         </div>
       )}

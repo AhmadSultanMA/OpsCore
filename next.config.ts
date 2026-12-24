@@ -20,6 +20,7 @@ const cspDirectives = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  poweredByHeader: false,
   outputFileTracingRoot: projectRoot,
   async headers() {
     return [

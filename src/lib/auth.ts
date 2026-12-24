@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { cache } from "react";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
@@ -143,8 +144,9 @@ export async function createSession(userId: string): Promise<{
   };
 }
 
-export async function getSession(req?: Request): Promise<ActiveSession | null> {
-  const rawToken = await resolveRawSessionToken(req);
+async function lookupSessionByRawToken(
+  rawToken: string | null
+): Promise<ActiveSession | null> {
   if (!rawToken) return null;
 
   const tokenHash = hashSessionToken(rawToken);
@@ -194,6 +196,25 @@ export async function getSession(req?: Request): Promise<ActiveSession | null> {
     expiresAt: session.expiresAt,
     user: session.user,
   };
+}
+
+/**
+ * Per-request memoized Server Component session lookup so layout.tsx + page.tsx
+ * hit the Session table at most once per navigation.
+ */
+const getCachedServerComponentSession = cache(
+  async (): Promise<ActiveSession | null> => {
+    const rawToken = await resolveRawSessionToken();
+    return lookupSessionByRawToken(rawToken);
+  }
+);
+
+export async function getSession(req?: Request): Promise<ActiveSession | null> {
+  if (!req) {
+    return getCachedServerComponentSession();
+  }
+  const rawToken = await resolveRawSessionToken(req);
+  return lookupSessionByRawToken(rawToken);
 }
 
 export async function revokeSessionByToken(rawToken: string): Promise<void> {

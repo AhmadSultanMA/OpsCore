@@ -134,7 +134,7 @@ export function ActivitiesWorkspace({
       } finally {
         setLoading(false);
       }
-    }, 200);
+    }, 280);
 
     return () => {
       clearTimeout(timer);

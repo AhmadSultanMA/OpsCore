@@ -29,6 +29,12 @@ export async function GET(req: Request) {
       );
     }
 
+    const rawLimit = Number(searchParams.get("limit") ?? "50");
+    const limit =
+      Number.isFinite(rawLimit) && rawLimit >= 1
+        ? Math.min(100, Math.floor(rawLimit))
+        : 50;
+
     const highlights = await db.weeklyReportItem.findMany({
       where: {
         isHighlight: true,
@@ -41,6 +47,7 @@ export async function GET(req: Request) {
         { weeklyReport: { weekStartDate: "desc" } },
         { updatedAt: "desc" },
       ],
+      take: limit,
       select: {
         id: true,
         weeklyReportId: true,

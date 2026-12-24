@@ -28,6 +28,22 @@ server {
     # Link-only platform (no binary uploads); keep body size tight
     client_max_body_size 1m;
 
+    # Compress HTML, JSON API payloads, JS, CSS, and SVG over internal network
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types
+        text/plain
+        text/css
+        application/json
+        application/javascript
+        text/javascript
+        application/xml
+        text/xml
+        image/svg+xml;
+
     location /_next/static/ {
         proxy_pass http://it_ops_app_hub;
         proxy_http_version 1.1;
