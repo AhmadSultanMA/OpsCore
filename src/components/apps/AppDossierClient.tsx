@@ -408,7 +408,7 @@ export function AppDossierClient({
         </div>
 
         {/* Metadata Strip */}
-        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 text-xs sm:grid-cols-3 lg:grid-cols-6">
+        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 text-xs sm:grid-cols-3 lg:grid-cols-5">
           <div>
             <dt className="text-slate-500">Squad</dt>
             <dd className="mt-0.5 font-medium text-slate-900">
@@ -443,13 +443,6 @@ export function AppDossierClient({
             <dd className="mt-0.5 font-medium text-slate-900 tabular-nums">
               {app.editors.length}{" "}
               {app.editors.length === 1 ? "member" : "members"}
-            </dd>
-          </div>
-
-          <div>
-            <dt className="text-slate-500">Version</dt>
-            <dd className="mt-0.5 font-mono font-medium text-slate-900 tabular-nums">
-              v{app.version}
             </dd>
           </div>
         </dl>
