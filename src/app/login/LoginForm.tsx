@@ -133,6 +133,7 @@ export function LoginForm() {
             autoFocus
             required
             disabled={locked}
+            suppressHydrationWarning
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Enter your username"
@@ -178,6 +179,7 @@ export function LoginForm() {
             autoComplete="current-password"
             required
             disabled={locked}
+            suppressHydrationWarning
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             onKeyDown={handlePasswordKey}
@@ -189,6 +191,7 @@ export function LoginForm() {
           <button
             type="button"
             disabled={locked}
+            suppressHydrationWarning
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 disabled:opacity-50 cursor-pointer"
@@ -205,6 +208,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={locked}
+        suppressHydrationWarning
         className={`group relative flex h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-lg px-4 text-sm font-semibold text-white transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 motion-reduce:transition-none cursor-pointer disabled:cursor-not-allowed ${
           succeeded
             ? "bg-emerald-600"

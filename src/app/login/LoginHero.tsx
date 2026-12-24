@@ -96,9 +96,9 @@ export function LoginHero() {
         </div>
 
         {/* Inline SVG Connected Hub Illustration */}
-        <div className="max-w-lg rounded-2xl border border-teal-300/15 bg-slate-950/30 p-4 backdrop-blur-xs">
+        <div className="max-w-xl rounded-2xl border border-teal-300/15 bg-slate-950/30 p-4 backdrop-blur-xs">
           <svg
-            viewBox="0 0 460 210"
+            viewBox="0 0 520 220"
             fill="none"
             role="img"
             aria-label="Connected operations hub linking App Dossiers, Projects, Daily Logs, and Weekly Rollup"
@@ -118,25 +118,25 @@ export function LoginHero() {
 
             {/* Static base connector tracks */}
             <path
-              d="M230 105 C175 105, 160 48, 108 48"
+              d="M260 110 C212 110, 206 52, 164 52"
               stroke="#5EEAD4"
               strokeOpacity="0.22"
               strokeWidth="1.5"
             />
             <path
-              d="M230 105 C285 105, 300 48, 352 48"
+              d="M260 110 C308 110, 314 52, 356 52"
               stroke="#5EEAD4"
               strokeOpacity="0.22"
               strokeWidth="1.5"
             />
             <path
-              d="M230 105 C175 105, 160 162, 108 162"
+              d="M260 110 C212 110, 206 168, 164 168"
               stroke="#5EEAD4"
               strokeOpacity="0.22"
               strokeWidth="1.5"
             />
             <path
-              d="M230 105 C285 105, 300 162, 352 162"
+              d="M260 110 C308 110, 314 168, 356 168"
               stroke="#5EEAD4"
               strokeOpacity="0.22"
               strokeWidth="1.5"
@@ -144,7 +144,7 @@ export function LoginHero() {
 
             {/* Animated glowing pulse overlays */}
             <path
-              d="M230 105 C175 105, 160 48, 108 48"
+              d="M260 110 C212 110, 206 52, 164 52"
               stroke="url(#conn-line)"
               strokeWidth="2"
               strokeDasharray="18 142"
@@ -152,7 +152,7 @@ export function LoginHero() {
               className="animate-hub-pulse-dash motion-reduce:animate-none"
             />
             <path
-              d="M230 105 C285 105, 300 48, 352 48"
+              d="M260 110 C308 110, 314 52, 356 52"
               stroke="url(#conn-line)"
               strokeWidth="2"
               strokeDasharray="18 142"
@@ -161,7 +161,7 @@ export function LoginHero() {
               className="animate-hub-pulse-dash motion-reduce:animate-none"
             />
             <path
-              d="M230 105 C175 105, 160 162, 108 162"
+              d="M260 110 C212 110, 206 168, 164 168"
               stroke="url(#conn-line)"
               strokeWidth="2"
               strokeDasharray="18 142"
@@ -170,7 +170,7 @@ export function LoginHero() {
               className="animate-hub-pulse-dash motion-reduce:animate-none"
             />
             <path
-              d="M230 105 C285 105, 300 162, 352 162"
+              d="M260 110 C308 110, 314 168, 356 168"
               stroke="url(#conn-line)"
               strokeWidth="2"
               strokeDasharray="18 142"
@@ -180,32 +180,32 @@ export function LoginHero() {
             />
 
             {/* Satellite 1: App Dossiers */}
-            <g transform="translate(12, 26)">
+            <g transform="translate(8, 28)">
               <rect
-                width="116"
-                height="44"
+                width="156"
+                height="48"
                 rx="10"
                 fill="#072223"
                 stroke="#2DD4BF"
                 strokeOpacity="0.35"
               />
-              <circle cx="18" cy="22" r="4" fill="#2DD4BF" />
+              <circle cx="16" cy="24" r="4" fill="#2DD4BF" />
               <text
-                x="30"
-                y="20"
+                x="28"
+                y="21"
                 fill="#F0FDFA"
-                fontSize="11"
+                fontSize="11.5"
                 fontWeight="600"
                 fontFamily="var(--font-sans)"
               >
                 App Dossiers
               </text>
               <text
-                x="30"
-                y="33"
+                x="28"
+                y="35"
                 fill="#99F6E4"
-                fillOpacity="0.7"
-                fontSize="9"
+                fillOpacity="0.72"
+                fontSize="8.5"
                 fontFamily="var(--font-mono)"
               >
                 Runbooks &amp; Links
@@ -213,32 +213,32 @@ export function LoginHero() {
             </g>
 
             {/* Satellite 2: Projects */}
-            <g transform="translate(332, 26)">
+            <g transform="translate(356, 28)">
               <rect
-                width="116"
-                height="44"
+                width="156"
+                height="48"
                 rx="10"
                 fill="#072223"
                 stroke="#2DD4BF"
                 strokeOpacity="0.35"
               />
-              <circle cx="18" cy="22" r="4" fill="#34D399" />
+              <circle cx="16" cy="24" r="4" fill="#34D399" />
               <text
-                x="30"
-                y="20"
+                x="28"
+                y="21"
                 fill="#F0FDFA"
-                fontSize="11"
+                fontSize="11.5"
                 fontWeight="600"
                 fontFamily="var(--font-sans)"
               >
                 Projects
               </text>
               <text
-                x="30"
-                y="33"
+                x="28"
+                y="35"
                 fill="#99F6E4"
-                fillOpacity="0.7"
-                fontSize="9"
+                fillOpacity="0.72"
+                fontSize="8.5"
                 fontFamily="var(--font-mono)"
               >
                 Phases &amp; Codes
@@ -246,32 +246,32 @@ export function LoginHero() {
             </g>
 
             {/* Satellite 3: Daily Logs */}
-            <g transform="translate(12, 140)">
+            <g transform="translate(8, 144)">
               <rect
-                width="116"
-                height="44"
+                width="156"
+                height="48"
                 rx="10"
                 fill="#072223"
                 stroke="#2DD4BF"
                 strokeOpacity="0.35"
               />
-              <circle cx="18" cy="22" r="4" fill="#38BDF8" />
+              <circle cx="16" cy="24" r="4" fill="#38BDF8" />
               <text
-                x="30"
-                y="20"
+                x="28"
+                y="21"
                 fill="#F0FDFA"
-                fontSize="11"
+                fontSize="11.5"
                 fontWeight="600"
                 fontFamily="var(--font-sans)"
               >
                 Daily Logs
               </text>
               <text
-                x="30"
-                y="33"
+                x="28"
+                y="35"
                 fill="#99F6E4"
-                fillOpacity="0.7"
-                fontSize="9"
+                fillOpacity="0.72"
+                fontSize="8.5"
                 fontFamily="var(--font-mono)"
               >
                 Multi-PIC · WIB
@@ -279,49 +279,49 @@ export function LoginHero() {
             </g>
 
             {/* Satellite 4: Weekly Rollup */}
-            <g transform="translate(332, 140)">
+            <g transform="translate(356, 144)">
               <rect
-                width="116"
-                height="44"
+                width="156"
+                height="48"
                 rx="10"
                 fill="#072223"
                 stroke="#2DD4BF"
                 strokeOpacity="0.35"
               />
-              <circle cx="18" cy="22" r="4" fill="#FBBF24" />
+              <circle cx="16" cy="24" r="4" fill="#FBBF24" />
               <text
-                x="30"
-                y="20"
+                x="28"
+                y="21"
                 fill="#F0FDFA"
-                fontSize="11"
+                fontSize="11.5"
                 fontWeight="600"
                 fontFamily="var(--font-sans)"
               >
                 Weekly Rollup
               </text>
               <text
-                x="30"
-                y="33"
+                x="28"
+                y="35"
                 fill="#99F6E4"
-                fillOpacity="0.7"
-                fontSize="9"
+                fillOpacity="0.72"
+                fontSize="8.5"
                 fontFamily="var(--font-mono)"
               >
-                Highlights &amp; Sign-off
+                Highlights &amp; Review
               </text>
             </g>
 
             {/* Central Hub Core */}
             <circle
-              cx="230"
-              cy="105"
+              cx="260"
+              cy="110"
               r="38"
               fill="url(#center-glow)"
-              className="origin-[230px_105px] animate-hub-breathe motion-reduce:animate-none"
+              className="origin-[260px_110px] animate-hub-breathe motion-reduce:animate-none"
             />
             <circle
-              cx="230"
-              cy="105"
+              cx="260"
+              cy="110"
               r="24"
               fill="#0B3B3A"
               stroke="#5EEAD4"
@@ -329,12 +329,12 @@ export function LoginHero() {
               strokeWidth="1.5"
             />
             <path
-              d="M230 94L240 99.8V110.2L230 116L220 110.2V99.8L230 94Z"
+              d="M260 99L270 104.8V115.2L260 121L250 115.2V104.8L260 99Z"
               stroke="#FFFFFF"
               strokeOpacity="0.5"
               strokeWidth="1.5"
             />
-            <circle cx="230" cy="105" r="4" fill="#FFFFFF" />
+            <circle cx="260" cy="110" r="4" fill="#FFFFFF" />
           </svg>
         </div>
       </div>
