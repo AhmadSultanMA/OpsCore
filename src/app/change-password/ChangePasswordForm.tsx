@@ -29,19 +29,19 @@ export function ChangePasswordForm({
     setError(null);
 
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setError("Complete all password fields.");
+      setError("Lengkapi seluruh kolom password terlebih dahulu.");
       return;
     }
     if (newPassword.length < 8) {
-      setError("New password must be at least 8 characters long.");
+      setError("Password baru minimal terdiri dari 8 karakter.");
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError("New password and confirmation do not match.");
+      setError("Password baru dan konfirmasi password tidak cocok.");
       return;
     }
     if (newPassword === currentPassword) {
-      setError("New password must be different from your current password.");
+      setError("Password baru harus berbeda dari password saat ini.");
       return;
     }
 
@@ -55,7 +55,7 @@ export function ChangePasswordForm({
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error ?? "Failed to update password. Please try again.");
+        setError(data.error ?? "Gagal memperbarui password. Silakan coba lagi.");
         return;
       }
 
@@ -63,7 +63,7 @@ export function ChangePasswordForm({
       router.replace("/dashboard");
       router.refresh();
     } catch {
-      setError("Could not reach the server. Check your connection and try again.");
+      setError("Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.");
     } finally {
       setSubmitting(false);
     }
@@ -86,8 +86,8 @@ export function ChangePasswordForm({
           role="status"
           className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950"
         >
-          Your account (<span className="font-mono font-medium">@{username}</span>)
-          requires a password update before accessing the workspace.
+          Akun Anda (<span className="font-mono font-medium">@{username}</span>)
+          wajib mengganti password sebelum mengakses workspace.
         </div>
       )}
 
@@ -104,10 +104,10 @@ export function ChangePasswordForm({
       {success && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800"
+          className="flex items-start gap-2.5 rounded-lg border border-[#B2E6E4] bg-[#E6F6F5] px-3.5 py-2.5 text-sm text-[#006E6A]"
         >
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-          <span>Password updated. Redirecting to your workspace...</span>
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00A39D]" aria-hidden="true" />
+          <span>Password diperbarui — mengalihkan ke workspace...</span>
         </div>
       )}
 
@@ -117,7 +117,7 @@ export function ChangePasswordForm({
             htmlFor="currentPassword"
             className="block text-sm font-medium text-slate-800"
           >
-            Current password
+            Password saat ini
           </label>
           <input
             id="currentPassword"
@@ -127,9 +127,10 @@ export function ChangePasswordForm({
             autoFocus
             required
             disabled={submitting || success}
+            suppressHydrationWarning
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="mt-1.5 block h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 disabled:bg-slate-50"
+            className="mt-1.5 block h-10 w-full rounded-lg border border-[#C6D8D7] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:outline-none focus-visible:outline-none focus:border-[#00A39D] focus:ring-2 focus:ring-[#00A39D]/25 disabled:bg-slate-50"
           />
         </div>
 
@@ -138,7 +139,7 @@ export function ChangePasswordForm({
             htmlFor="newPassword"
             className="block text-sm font-medium text-slate-800"
           >
-            New password
+            Password baru
           </label>
           <input
             id="newPassword"
@@ -147,10 +148,11 @@ export function ChangePasswordForm({
             autoComplete="new-password"
             required
             disabled={submitting || success}
+            suppressHydrationWarning
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="Minimum 8 characters"
-            className="mt-1.5 block h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 disabled:bg-slate-50"
+            placeholder="Minimal 8 karakter"
+            className="mt-1.5 block h-10 w-full rounded-lg border border-[#C6D8D7] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:outline-none focus-visible:outline-none focus:border-[#00A39D] focus:ring-2 focus:ring-[#00A39D]/25 disabled:bg-slate-50"
           />
         </div>
 
@@ -159,7 +161,7 @@ export function ChangePasswordForm({
             htmlFor="confirmPassword"
             className="block text-sm font-medium text-slate-800"
           >
-            Confirm new password
+            Konfirmasi password baru
           </label>
           <input
             id="confirmPassword"
@@ -168,9 +170,10 @@ export function ChangePasswordForm({
             autoComplete="new-password"
             required
             disabled={submitting || success}
+            suppressHydrationWarning
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="mt-1.5 block h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 disabled:bg-slate-50"
+            className="mt-1.5 block h-10 w-full rounded-lg border border-[#C6D8D7] bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:outline-none focus-visible:outline-none focus:border-[#00A39D] focus:ring-2 focus:ring-[#00A39D]/25 disabled:bg-slate-50"
           />
         </div>
 
@@ -182,21 +185,21 @@ export function ChangePasswordForm({
           disabled={success}
           className="w-full"
         >
-          {submitting ? "Updating password..." : "Update password"}
+          {submitting ? "Memperbarui password..." : "Perbarui Password"}
         </Button>
       </form>
 
-      <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
+      <div className="flex items-center justify-between border-t border-[#E8F0F0] pt-4 text-xs">
         {!mustChangePassword ? (
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 font-medium text-slate-600 hover:text-slate-900"
+            className="inline-flex items-center gap-1.5 font-medium text-slate-600 hover:text-[#006E6A]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Back to dashboard
+            Kembali ke dashboard
           </Link>
         ) : (
-          <span className="text-slate-500">Other active sessions will be signed out.</span>
+          <span className="text-slate-500">Sesi aktif lainnya akan otomatis keluar.</span>
         )}
 
         <button
@@ -206,7 +209,7 @@ export function ChangePasswordForm({
           className="inline-flex items-center gap-1.5 font-medium text-rose-700 hover:text-rose-800 disabled:opacity-50 cursor-pointer"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-          {signingOut ? "Signing out..." : "Sign out"}
+          {signingOut ? "Keluar..." : "Keluar"}
         </button>
       </div>
     </div>

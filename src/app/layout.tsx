@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "IT Ops & App Hub",
+  title: "IT Ops & App Hub — BSI",
   description:
-    "Single Source of Truth for Applications, Dossiers & Team Activities",
+    "Portal Internal IT Operations & Internal Application Services — Bank Syariah Indonesia",
 };
 
 export default function RootLayout({

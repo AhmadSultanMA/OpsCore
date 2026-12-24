@@ -14,6 +14,20 @@ import {
   User,
 } from "lucide-react";
 
+function translateLoginError(raw: unknown): string {
+  if (typeof raw !== "string" || !raw.trim()) {
+    return "Username atau password tidak valid.";
+  }
+  const lower = raw.toLowerCase();
+  if (lower.includes("invalid username or password")) {
+    return "Username atau password tidak valid.";
+  }
+  if (lower.includes("deactivated") || lower.includes("inactive")) {
+    return "Akun Anda sedang dinonaktifkan. Hubungi Team Lead atau Department Head.";
+  }
+  return raw;
+}
+
 export function LoginForm() {
   const router = useRouter();
   const [username, setUsername] = useState("");
@@ -43,7 +57,7 @@ export function LoginForm() {
 
     const trimmedUser = username.trim().toLowerCase();
     if (!trimmedUser || !password) {
-      triggerError("Enter both your username and password.");
+      triggerError("Masukkan username dan password Anda.");
       return;
     }
 
@@ -61,10 +75,10 @@ export function LoginForm() {
         if (res.status === 429 && typeof data.retryAfterSeconds === "number") {
           const mins = Math.ceil(data.retryAfterSeconds / 60);
           triggerError(
-            `Too many failed attempts. Wait ${mins} minute${mins === 1 ? "" : "s"} before trying again.`
+            `Terlalu banyak percobaan gagal. Silakan coba lagi dalam ${mins} menit.`
           );
         } else {
-          triggerError(data.error ?? "Invalid username or password.");
+          triggerError(translateLoginError(data.error));
         }
         return;
       }
@@ -79,7 +93,7 @@ export function LoginForm() {
       }, 320);
     } catch {
       triggerError(
-        "Could not reach the server. Check your connection and try again."
+        "Tidak dapat terhubung ke server. Periksa koneksi jaringan Anda lalu coba lagi."
       );
     } finally {
       setSubmitting(false);
@@ -136,13 +150,13 @@ export function LoginForm() {
             suppressHydrationWarning
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            placeholder="Enter your username"
+            placeholder="Masukkan username Anda"
             aria-describedby="username-hint"
-            className="block h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:outline-none focus-visible:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/30 disabled:bg-slate-50 disabled:text-slate-500"
+            className="block h-10 w-full rounded-lg border border-[#C6D8D7] bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:outline-none focus-visible:outline-none focus:border-[#00A39D] focus:ring-2 focus:ring-[#00A39D]/25 disabled:bg-slate-50 disabled:text-slate-500"
           />
         </div>
         <p id="username-hint" className="mt-1 text-[11px] text-slate-500">
-          Use your local team username (not email address).
+          Gunakan username lokal tim (bukan alamat email).
         </p>
       </div>
 
@@ -163,7 +177,7 @@ export function LoginForm() {
                 className="h-3 w-3 text-amber-600"
                 aria-hidden="true"
               />
-              <span>Caps Lock is on</span>
+              <span>Caps Lock aktif</span>
             </span>
           )}
         </div>
@@ -185,16 +199,16 @@ export function LoginForm() {
             onKeyDown={handlePasswordKey}
             onKeyUp={handlePasswordKey}
             onBlur={() => setCapsLockOn(false)}
-            placeholder="Enter your password"
-            className="block h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:outline-none focus-visible:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/30 disabled:bg-slate-50 disabled:text-slate-500"
+            placeholder="Masukkan password"
+            className="block h-10 w-full rounded-lg border border-[#C6D8D7] bg-white pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:outline-none focus-visible:outline-none focus:border-[#00A39D] focus:ring-2 focus:ring-[#00A39D]/25 disabled:bg-slate-50 disabled:text-slate-500"
           />
           <button
             type="button"
             disabled={locked}
             suppressHydrationWarning
             onClick={() => setShowPassword((prev) => !prev)}
-            aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 disabled:opacity-50 cursor-pointer"
+            aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-500 transition-colors hover:bg-[#E6F6F5] hover:text-[#006E6A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A39D]/35 disabled:opacity-50 cursor-pointer"
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -209,31 +223,31 @@ export function LoginForm() {
         type="submit"
         disabled={locked}
         suppressHydrationWarning
-        className={`group relative flex h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-lg px-4 text-sm font-semibold text-white transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 motion-reduce:transition-none cursor-pointer disabled:cursor-not-allowed ${
+        className={`group relative flex h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-lg px-4 text-sm font-semibold text-white transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A39D] focus-visible:ring-offset-2 motion-reduce:transition-none cursor-pointer disabled:cursor-not-allowed ${
           succeeded
-            ? "bg-emerald-600"
-            : "bg-teal-700 shadow-xs hover:-translate-y-[1px] hover:bg-teal-800 hover:shadow-md active:translate-y-0 active:scale-[0.99] disabled:opacity-70"
+            ? "bg-[#006E6A]"
+            : "bg-[#00A39D] shadow-xs hover:-translate-y-[1px] hover:bg-[#008984] hover:shadow-md active:translate-y-0 active:scale-[0.99] active:bg-[#006E6A] disabled:opacity-70"
         }`}
       >
         {!locked && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full motion-reduce:hidden"
+            className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/18 to-transparent transition-transform duration-700 group-hover:translate-x-full motion-reduce:hidden"
           />
         )}
         {succeeded ? (
           <>
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            <span>Signed in — redirecting...</span>
+            <span>Berhasil masuk — mengalihkan...</span>
           </>
         ) : submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Signing in...</span>
+            <span>Memproses...</span>
           </>
         ) : (
           <>
-            <span>Sign in</span>
+            <span>Masuk</span>
             <ArrowRight
               className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
               aria-hidden="true"

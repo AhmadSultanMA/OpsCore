@@ -11,25 +11,32 @@ export default async function ChangePasswordPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--surface-canvas)] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-[0_12px_36px_-14px_rgba(15,23,42,0.1)]">
-        <div className="flex items-center gap-3">
-          <BrandLogo size="md" showText={false} />
-          <div>
-            <h1 className="text-lg font-semibold text-slate-900 tracking-tight">
-              Update password
-            </h1>
-            <p className="text-xs text-slate-600">
-              Signed in as {session.user.displayName}
-            </p>
-          </div>
-        </div>
+    <main className="flex min-h-screen items-center justify-center bg-[#F4F8F8] px-4 py-10">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#DCE7E6] bg-white shadow-[0_12px_36px_-14px_rgba(3,44,43,0.12)]">
+        <div
+          aria-hidden="true"
+          className="h-[3px] w-full bg-gradient-to-r from-[#00A39D] via-[#008984] to-[#F7AD19]"
+        />
 
-        <div className="mt-6">
-          <ChangePasswordForm
-            mustChangePassword={session.user.mustChangePassword}
-            username={session.user.username}
-          />
+        <div className="p-7">
+          <div className="flex items-center gap-3">
+            <BrandLogo size="md" showText={false} />
+            <div>
+              <h1 className="text-lg font-semibold tracking-tight text-slate-900">
+                Perbarui Password
+              </h1>
+              <p className="text-xs text-slate-600">
+                Masuk sebagai {session.user.displayName}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6">
+            <ChangePasswordForm
+              mustChangePassword={session.user.mustChangePassword}
+              username={session.user.username}
+            />
+          </div>
         </div>
       </div>
     </main>

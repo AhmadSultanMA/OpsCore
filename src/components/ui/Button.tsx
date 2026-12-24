@@ -15,7 +15,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-teal-700 text-white border border-teal-700 hover:bg-teal-800 active:bg-teal-900 disabled:bg-teal-700/50 disabled:border-teal-700/50",
+    "bg-[var(--bsi-tosca)] text-white border border-[var(--bsi-tosca)] hover:bg-[var(--bsi-tosca-hover)] active:bg-[var(--bsi-tosca-dark)] disabled:bg-[var(--bsi-tosca)]/50 disabled:border-[var(--bsi-tosca)]/50",
   secondary:
     "bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 active:bg-slate-100 disabled:text-slate-400 disabled:bg-slate-50",
   ghost:

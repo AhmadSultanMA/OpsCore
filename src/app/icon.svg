@@ -1,17 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
     <linearGradient id="hub-bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0D9488"/>
-      <stop offset="52%" stop-color="#0F766E"/>
-      <stop offset="100%" stop-color="#042F2E"/>
+      <stop offset="0%" stop-color="#00A39D"/>
+      <stop offset="54%" stop-color="#006E6A"/>
+      <stop offset="100%" stop-color="#032C2B"/>
     </linearGradient>
     <radialGradient id="hub-core" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#99F6E4" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#14B8A6" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#FBC547" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#F7AD19" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F7AD19" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#hub-bg)"/>
-  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1.5"/>
   <!-- Interlocking isometric hexagon frame -->
   <path d="M32 14L48 23.2V40.8L32 50L16 40.8V23.2L32 14Z" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="2" stroke-linejoin="round"/>
   <!-- Hub spoke connectors -->
@@ -21,10 +22,10 @@
   <circle cx="48" cy="40.8" r="3.6" fill="#FFFFFF"/>
   <circle cx="16" cy="40.8" r="3.6" fill="#FFFFFF"/>
   <!-- Secondary vertices -->
-  <circle cx="48" cy="23.2" r="2.2" fill="#99F6E4" fill-opacity="0.85"/>
-  <circle cx="16" cy="23.2" r="2.2" fill="#99F6E4" fill-opacity="0.85"/>
-  <circle cx="32" cy="50" r="2.2" fill="#99F6E4" fill-opacity="0.85"/>
-  <!-- Central glowing core -->
-  <circle cx="32" cy="32" r="9" fill="url(#hub-core)"/>
-  <circle cx="32" cy="32" r="4.5" fill="#FFFFFF"/>
+  <circle cx="48" cy="23.2" r="2.2" fill="#E6F6F5" fill-opacity="0.85"/>
+  <circle cx="16" cy="23.2" r="2.2" fill="#E6F6F5" fill-opacity="0.85"/>
+  <circle cx="32" cy="50" r="2.2" fill="#E6F6F5" fill-opacity="0.85"/>
+  <!-- Central BSI Gold glowing core -->
+  <circle cx="32" cy="32" r="10" fill="url(#hub-core)"/>
+  <circle cx="32" cy="32" r="4.5" fill="#F7AD19" stroke="#FFFFFF" stroke-width="1.2"/>
 </svg>

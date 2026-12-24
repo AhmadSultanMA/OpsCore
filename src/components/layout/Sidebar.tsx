@@ -98,8 +98,8 @@ export function Sidebar({
         : "Unassigned Team";
 
   const renderContent = (isCompact: boolean, isMobile: boolean) => (
-    <div className="flex h-full flex-col bg-[var(--surface-chrome)] border-r border-slate-200">
-      <div className="flex h-14 items-center justify-between border-b border-slate-200 px-3.5">
+    <div className="flex h-full flex-col bg-[var(--surface-chrome)] border-r border-[var(--bsi-border)]">
+      <div className="flex h-14 items-center justify-between border-b border-[var(--bsi-border)] px-3.5">
         <Link
           href="/dashboard"
           onClick={isMobile ? onCloseMobile : undefined}
@@ -151,12 +151,12 @@ export function Sidebar({
               title={isCompact ? item.label : undefined}
               aria-current={isActive ? "page" : undefined}
               className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150 ${isActive
-                  ? "bg-teal-50 text-teal-900 ring-1 ring-inset ring-teal-200"
+                  ? "bg-[var(--bsi-tosca-soft)] text-[var(--bsi-tosca-dark)] ring-1 ring-inset ring-[#B2E6E4]"
                   : "text-slate-700 hover:bg-slate-200/60 hover:text-slate-950"
                 } ${isCompact ? "justify-center" : ""}`}
             >
               <Icon
-                className={`h-4 w-4 shrink-0 ${isActive ? "text-teal-700" : "text-slate-500"
+                className={`h-4 w-4 shrink-0 ${isActive ? "text-[var(--bsi-tosca)]" : "text-slate-500"
                   }`}
                 aria-hidden="true"
               />
@@ -175,18 +175,18 @@ export function Sidebar({
         })}
       </nav>
 
-      <div className="border-t border-slate-200 p-3">
+      <div className="border-t border-[var(--bsi-border)] p-3">
         {isCompact ? (
           <div
             className="flex flex-col items-center gap-1"
             title={`${user.displayName} (${roleMeta.label}) - ${squadLabel}`}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-xs font-semibold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bsi-tosca)] text-xs font-semibold text-white">
               {user.displayName.slice(0, 2).toUpperCase()}
             </span>
           </div>
         ) : (
-          <div className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+          <div className="rounded-lg border border-[var(--bsi-border)] bg-white px-3 py-2.5">
             <div className="flex items-center justify-between gap-2">
               <p className="truncate text-xs font-semibold text-slate-900">
                 {user.displayName}

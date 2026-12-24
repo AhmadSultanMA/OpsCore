@@ -1,24 +1,47 @@
 @import "tailwindcss";
 
 :root {
-  --surface-canvas: #f8fafc;
+  /* Bank Syariah Indonesia (BSI) Corporate Brand Tokens */
+  --bsi-tosca: #00A39D;
+  --bsi-tosca-hover: #008984;
+  --bsi-tosca-dark: #006E6A;
+  --bsi-tosca-soft: #E6F6F5;
+  --bsi-gold: #F7AD19;
+  --bsi-gold-soft: #FBC547;
+  --bsi-gold-deep: #C78600;
+  --bsi-hero-start: #032C2B;
+  --bsi-hero-mid: #005955;
+  --bsi-hero-end: #00847F;
+  --bsi-surface: #F4F8F8;
+  --bsi-border: #DCE7E6;
+
+  --surface-canvas: var(--bsi-surface);
   --surface-panel: #ffffff;
-  --surface-chrome: #f1f5f9;
-  --surface-subtle: #f4f7f9;
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --surface-chrome: #eef4f4;
+  --surface-subtle: #f4f8f8;
+  --border-subtle: var(--bsi-border);
+  --border-strong: #c2d4d3;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
-  --accent-primary: #0f766e;
-  --accent-primary-hover: #115e59;
-  --accent-primary-tint: #f0fdfa;
-  --accent-primary-border: #99f6e4;
+  --accent-primary: var(--bsi-tosca);
+  --accent-primary-hover: var(--bsi-tosca-hover);
+  --accent-primary-tint: var(--bsi-tosca-soft);
+  --accent-primary-border: #b2e6e4;
 }
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-bsi-tosca: var(--bsi-tosca);
+  --color-bsi-tosca-hover: var(--bsi-tosca-hover);
+  --color-bsi-tosca-dark: var(--bsi-tosca-dark);
+  --color-bsi-tosca-soft: var(--bsi-tosca-soft);
+  --color-bsi-gold: var(--bsi-gold);
+  --color-bsi-gold-soft: var(--bsi-gold-soft);
+  --color-bsi-gold-deep: var(--bsi-gold-deep);
+  --color-bsi-surface: var(--bsi-surface);
+  --color-bsi-border: var(--bsi-border);
 }
 
 @layer base {
@@ -27,8 +50,8 @@
   }
 
   ::selection {
-    background-color: #ccfbf1;
-    color: #134e4a;
+    background-color: #ccf0ee;
+    color: #032c2b;
   }
 
   input,
