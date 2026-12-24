@@ -1,0 +1,308 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TEAM_LEAD
+  OFFICER
+}
+
+enum AppStatus {
+  ACTIVE
+  MAINTENANCE
+  PLANNED
+  DEPRECATED
+  ARCHIVED
+}
+
+enum Criticality {
+  CRITICAL
+  HIGH
+  MODERATE
+  LOW
+}
+
+enum DossierBlockType {
+  MARKDOWN
+  KEY_VALUE
+  LINK_CARD
+  CONTACT
+  MILESTONE
+  INCIDENT_NOTE
+}
+
+enum LinkCategory {
+  ARCHITECTURE
+  SHAREPOINT
+  RUNBOOK
+  MONITORING
+  TICKET
+  REPOSITORY
+  OTHER
+}
+
+enum ActivityCategory {
+  PROJECT
+  BAU
+  PROD_ISSUE
+  CHANGE
+  IMPROVEMENT
+}
+
+enum ActivityStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REVISION_REQUESTED
+}
+
+enum WeeklyReportStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REVISION_REQUESTED
+}
+
+model DepartmentUnit {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  squads    Squad[]
+}
+
+model Squad {
+  id              String           @id @default(uuid())
+  code            String           @unique
+  name            String
+  unitId          String
+  unit            DepartmentUnit   @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  teamLeadId      String?          @unique
+  teamLead        User?            @relation("SquadTeamLead", fields: [teamLeadId], references: [id], onDelete: SetNull)
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  members         User[]           @relation("SquadMembers")
+  applications    Application[]
+  dailyActivities DailyActivity[]
+  weeklyReports   WeeklyReport[]
+
+  @@index([unitId])
+}
+
+model User {
+  id                 String          @id @default(uuid())
+  username           String          @unique
+  displayName        String
+  email              String?         @unique
+  passwordHash       String
+  role               Role
+  squadId            String?
+  squad              Squad?          @relation("SquadMembers", fields: [squadId], references: [id], onDelete: SetNull)
+  ledSquad           Squad?          @relation("SquadTeamLead")
+  mustChangePassword Boolean         @default(true)
+  isActive           Boolean         @default(true)
+  createdById        String?
+  createdBy          User?           @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdUsers       User[]          @relation("UserCreatedBy")
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  sessions                Session[]
+  ownedApplications       Application[]   @relation("AppOwnerTeamLead")
+  sme1Applications        Application[]   @relation("AppSme1")
+  sme2Applications        Application[]   @relation("AppSme2")
+  createdApplications     Application[]   @relation("AppCreatedBy")
+  updatedApplications     Application[]   @relation("AppUpdatedBy")
+  appEditorAssignments    AppEditor[]     @relation("AppEditorUser")
+  grantedAppEditors       AppEditor[]     @relation("AppEditorGrantedBy")
+  createdActivities       DailyActivity[] @relation("ActivityCreatedBy")
+  updatedActivities       DailyActivity[] @relation("ActivityUpdatedBy")
+  approvedActivities      DailyActivity[] @relation("ActivityApprovedBy")
+  activityPicAssignments  ActivityPic[]
+  submittedWeeklyReports  WeeklyReport[]  @relation("WeeklySubmittedBy")
+  reviewedWeeklyReports   WeeklyReport[]  @relation("WeeklyReviewedBy")
+  auditLogs               AuditLog[]
+
+  @@index([squadId, role, isActive])
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Application {
+  id                String             @id @default(uuid())
+  code              String             @unique
+  name              String
+  aliases           String[]           @default([])
+  summary           String?
+  squadId           String
+  squad             Squad              @relation(fields: [squadId], references: [id], onDelete: Restrict)
+  ownerTeamLeadId   String
+  ownerTeamLead     User               @relation("AppOwnerTeamLead", fields: [ownerTeamLeadId], references: [id], onDelete: Restrict)
+  sme1Id            String?
+  sme1              User?              @relation("AppSme1", fields: [sme1Id], references: [id], onDelete: SetNull)
+  sme2Id            String?
+  sme2              User?              @relation("AppSme2", fields: [sme2Id], references: [id], onDelete: SetNull)
+  status            AppStatus          @default(ACTIVE)
+  criticality       Criticality        @default(MODERATE)
+  dossierBlocks     Json               @default("[]")
+  searchText        String             @default("")
+  version           Int                @default(1)
+  archivedAt        DateTime?
+  createdById       String
+  createdBy         User               @relation("AppCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById       String
+  updatedBy         User               @relation("AppUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  editors           AppEditor[]
+  dailyActivities   DailyActivity[]
+  weeklyReportItems WeeklyReportItem[]
+
+  @@index([squadId])
+  @@index([status])
+  @@index([squadId, archivedAt])
+}
+
+model AppEditor {
+  id            String      @id @default(uuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation("AppEditorUser", fields: [userId], references: [id], onDelete: Cascade)
+  grantedById   String
+  grantedBy     User        @relation("AppEditorGrantedBy", fields: [grantedById], references: [id], onDelete: Restrict)
+  createdAt     DateTime    @default(now())
+
+  @@unique([applicationId, userId])
+  @@index([userId])
+}
+
+model DailyActivity {
+  id               String            @id @default(uuid())
+  squadId          String
+  squad            Squad             @relation(fields: [squadId], references: [id], onDelete: Restrict)
+  applicationId    String?
+  application      Application?      @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  activityDate     DateTime
+  weekKey          String
+  periodMonth      String
+  category         ActivityCategory
+  title            String
+  description      String
+  ticketRef        String?
+  keyUpdate        String?
+  nextWeekPlan     String?
+  progressPct      Int               @default(0)
+  status           ActivityStatus    @default(DRAFT)
+  createdById      String
+  createdBy        User              @relation("ActivityCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById      String
+  updatedBy        User              @relation("ActivityUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  submittedAt      DateTime?
+  approvedById     String?
+  approvedBy       User?             @relation("ActivityApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt       DateTime?
+  isSelfApproved   Boolean           @default(false)
+  reviewComment    String?
+  version          Int               @default(1)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  pics             ActivityPic[]
+  weeklyReportItem WeeklyReportItem?
+
+  @@index([squadId, activityDate])
+  @@index([squadId, weekKey, status])
+  @@index([squadId, status])
+  @@index([applicationId])
+}
+
+model ActivityPic {
+  id         String        @id @default(uuid())
+  activityId String
+  activity   DailyActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([activityId, userId])
+  @@index([userId])
+}
+
+model WeeklyReport {
+  id               String             @id @default(uuid())
+  squadId          String
+  squad            Squad              @relation(fields: [squadId], references: [id], onDelete: Restrict)
+  weekKey          String
+  periodLabel      String
+  weekStartDate    DateTime
+  weekEndDate      DateTime
+  status           WeeklyReportStatus @default(DRAFT)
+  executiveSummary String?
+  submittedById    String?
+  submittedBy      User?              @relation("WeeklySubmittedBy", fields: [submittedById], references: [id], onDelete: SetNull)
+  submittedAt      DateTime?
+  reviewedById     String?
+  reviewedBy       User?              @relation("WeeklyReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt       DateTime?
+  reviewComment    String?
+  version          Int                @default(1)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  items            WeeklyReportItem[]
+
+  @@unique([squadId, weekKey])
+  @@index([status])
+}
+
+model WeeklyReportItem {
+  id                   String         @id @default(uuid())
+  weeklyReportId       String
+  weeklyReport         WeeklyReport   @relation(fields: [weeklyReportId], references: [id], onDelete: Cascade)
+  dailyActivityId      String?        @unique
+  dailyActivity        DailyActivity? @relation(fields: [dailyActivityId], references: [id], onDelete: SetNull)
+  applicationId        String?
+  application          Application?   @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  progressFromLastWeek String?
+  statusThisWeek       String?
+  nextWeekPlan         String?
+  isHighlight          Boolean        @default(false)
+  highlightReason      String?
+  sortOrder            Int            @default(0)
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  @@index([weeklyReportId, isHighlight])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  entityType String
+  entityId   String
+  action     String
+  squadId    String?
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([squadId])
+  @@index([createdAt])
+}
