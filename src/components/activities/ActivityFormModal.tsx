@@ -398,31 +398,17 @@ export function ActivityFormModal({
           </div>
 
           <div>
-            <div className="flex items-center justify-between text-xs">
-              <label
-                htmlFor="act-progress"
-                className="font-medium text-slate-700"
-              >
-                Progress (0–100%)
-              </label>
-              <span className="font-mono font-semibold text-teal-800 tabular-nums">
-                {progressPct}%
-              </span>
-            </div>
-            <div className="mt-1.5 flex items-center gap-3">
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={5}
-                disabled={Boolean(submitting)}
-                value={progressPct}
-                onChange={(e) => setProgressPct(Number(e.target.value))}
-                className="flex-1 accent-teal-700"
-              />
+            <label
+              htmlFor="act-progress"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Progress (0–100%)
+            </label>
+            <div className="relative mt-1">
               <input
                 id="act-progress"
                 type="number"
+                inputMode="numeric"
                 min={0}
                 max={100}
                 step={1}
@@ -434,8 +420,14 @@ export function ActivityFormModal({
                     setProgressPct(Math.max(0, Math.min(100, Math.round(n))));
                   }
                 }}
-                className="h-8 w-16 rounded-lg border border-slate-300 px-2 text-right font-mono text-xs text-slate-900 tabular-nums focus:border-teal-700"
+                className="block h-9 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-8 font-mono text-sm text-slate-900 tabular-nums focus:border-teal-700"
               />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs font-medium text-slate-500"
+              >
+                %
+              </span>
             </div>
           </div>
         </div>
