@@ -314,6 +314,25 @@ export function ActivityFormModal({
           </div>
         )}
 
+        <div>
+          <label
+            htmlFor="act-title"
+            className="block text-sm font-bold text-slate-900"
+          >
+            Activity Title
+          </label>
+          <input
+            id="act-title"
+            type="text"
+            autoFocus
+            disabled={Boolean(submitting)}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Concise summary of the task or operational action"
+            className="mt-1.5 block h-10 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-base font-semibold text-slate-900 placeholder:text-sm placeholder:font-normal placeholder:text-slate-400 focus:border-teal-700"
+          />
+        </div>
+
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label
@@ -356,49 +375,6 @@ export function ActivityFormModal({
 
           <div>
             <label
-              htmlFor="act-ticket"
-              className="block text-xs font-medium text-slate-700"
-            >
-              Ticket Ref <span className="font-normal text-slate-400">(optional)</span>
-            </label>
-            <input
-              id="act-ticket"
-              type="text"
-              disabled={Boolean(submitting)}
-              value={ticketRef}
-              onChange={(e) => setTicketRef(e.target.value)}
-              placeholder="PIR- / CRQ- / INC-"
-              className="mt-1 block h-9 w-full rounded-lg border border-slate-300 px-3 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="act-app"
-              className="block text-xs font-medium text-slate-700"
-            >
-              Application
-            </label>
-            <select
-              id="act-app"
-              disabled={Boolean(submitting)}
-              value={applicationId}
-              onChange={(e) => setApplicationId(e.target.value)}
-              className="mt-1 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700"
-            >
-              <option value="">Team-wide / General</option>
-              {scopedApps.map((app) => (
-                <option key={app.id} value={app.id}>
-                  {app.code} — {app.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
               htmlFor="act-progress"
               className="block text-xs font-medium text-slate-700"
             >
@@ -432,22 +408,48 @@ export function ActivityFormModal({
           </div>
         </div>
 
-        <div>
-          <label
-            htmlFor="act-title"
-            className="block text-xs font-medium text-slate-700"
-          >
-            Activity Title
-          </label>
-          <input
-            id="act-title"
-            type="text"
-            disabled={Boolean(submitting)}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Concise summary of the task or operational action"
-            className="mt-1 block h-9 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
-          />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="act-app"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Application
+            </label>
+            <select
+              id="act-app"
+              disabled={Boolean(submitting)}
+              value={applicationId}
+              onChange={(e) => setApplicationId(e.target.value)}
+              className="mt-1 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700"
+            >
+              <option value="">Team-wide / General</option>
+              {scopedApps.map((app) => (
+                <option key={app.id} value={app.id}>
+                  {app.code} — {app.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="act-ticket"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Ticket Ref{" "}
+              <span className="font-normal text-slate-400">(optional)</span>
+            </label>
+            <input
+              id="act-ticket"
+              type="text"
+              disabled={Boolean(submitting)}
+              value={ticketRef}
+              onChange={(e) => setTicketRef(e.target.value)}
+              placeholder="PIR- / CRQ- / INC-"
+              className="mt-1 block h-9 w-full rounded-lg border border-slate-300 px-3 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
+            />
+          </div>
         </div>
 
         <MultiPicSelect

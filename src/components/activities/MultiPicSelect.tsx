@@ -29,7 +29,7 @@ export function MultiPicSelect({
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs">
         <span className="font-medium text-slate-800">
-          PICs (select one or more squad members)
+          PICs (select one or more team members)
         </span>
         <span className="text-slate-500 tabular-nums">
           {selectedIds.length} selected
@@ -38,7 +38,7 @@ export function MultiPicSelect({
 
       {members.length === 0 ? (
         <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-          No active squad members available.
+          No active team members available.
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">
