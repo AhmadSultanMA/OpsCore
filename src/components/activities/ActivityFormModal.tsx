@@ -1,0 +1,524 @@
+"use client";
+
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { AlertCircle, AlertTriangle, FileText } from "lucide-react";
+import type { ActivityCategory, Role } from "@prisma/client";
+import { Modal } from "@/components/ui/Modal";
+import { Button } from "@/components/ui/Button";
+import { MultiPicSelect } from "./MultiPicSelect";
+import type {
+  ActivityAppOption,
+  ActivityMemberOption,
+  ActivityRecord,
+  ActivitySquadOption,
+} from "./StatusBadge";
+
+function todayWibDate(): string {
+  const now = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  return now.toISOString().slice(0, 10);
+}
+
+const KETERANGAN_TEMPLATE = "Issue: \nRCA: \nStatus: ";
+
+export interface ActivityFormModalProps {
+  open: boolean;
+  userRole: Role;
+  currentUserId: string;
+  userSquadId: string | null;
+  activity: ActivityRecord | null;
+  squads: ActivitySquadOption[];
+  apps: ActivityAppOption[];
+  members: ActivityMemberOption[];
+  onClose: () => void;
+  onSaved: (activity: ActivityRecord, isNew: boolean, resetFromApproved: boolean) => void;
+}
+
+export function ActivityFormModal({
+  open,
+  userRole,
+  currentUserId,
+  userSquadId,
+  activity,
+  squads,
+  apps,
+  members,
+  onClose,
+  onSaved,
+}: ActivityFormModalProps) {
+  const isEdit = Boolean(activity);
+  const isAdmin = userRole === "ADMIN";
+
+  const [squadId, setSquadId] = useState("");
+  const [activityDate, setActivityDate] = useState(todayWibDate());
+  const [applicationId, setApplicationId] = useState("");
+  const [category, setCategory] = useState<ActivityCategory>("BAU");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [ticketRef, setTicketRef] = useState("");
+  const [keyUpdate, setKeyUpdate] = useState("");
+  const [nextWeekPlan, setNextWeekPlan] = useState("");
+  const [progressPct, setProgressPct] = useState(50);
+  const [picIds, setPicIds] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState<"DRAFT" | "SUBMITTED" | "SAVE" | null>(
+    null
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    setError(null);
+    setSubmitting(null);
+
+    if (activity) {
+      setSquadId(activity.squadId);
+      setActivityDate(activity.activityDate.slice(0, 10));
+      setApplicationId(activity.applicationId ?? "");
+      setCategory(activity.category);
+      setTitle(activity.title);
+      setDescription(activity.description);
+      setTicketRef(activity.ticketRef ?? "");
+      setKeyUpdate(activity.keyUpdate ?? "");
+      setNextWeekPlan(activity.nextWeekPlan ?? "");
+      setProgressPct(activity.progressPct);
+      setPicIds(activity.pics.map((p) => p.userId));
+    } else {
+      const initialSquad = isAdmin ? squads[0]?.id ?? "" : userSquadId ?? "";
+      setSquadId(initialSquad);
+      setActivityDate(todayWibDate());
+      setApplicationId("");
+      setCategory("BAU");
+      setTitle("");
+      setDescription("");
+      setTicketRef("");
+      setKeyUpdate("");
+      setNextWeekPlan("");
+      setProgressPct(50);
+      setPicIds(isAdmin ? [] : [currentUserId]);
+    }
+  }, [open, activity, isAdmin, squads, userSquadId, currentUserId]);
+
+  const scopedApps = useMemo(
+    () => apps.filter((a) => a.squadId === squadId),
+    [apps, squadId]
+  );
+
+  const scopedMembers = useMemo(
+    () => members.filter((m) => m.squadId === squadId),
+    [members, squadId]
+  );
+
+  function insertTemplate() {
+    setDescription((prev) =>
+      prev.trim() ? `${prev.trim()}\n\n${KETERANGAN_TEMPLATE}` : KETERANGAN_TEMPLATE
+    );
+  }
+
+  async function submitActivity(mode: "DRAFT" | "SUBMITTED" | "SAVE") {
+    setError(null);
+
+    if (!title.trim()) {
+      setError("Activity title is required.");
+      return;
+    }
+    if (!description.trim()) {
+      setError("Keterangan / description is required.");
+      return;
+    }
+    if (picIds.length === 0) {
+      setError("Select at least one PIC for this activity.");
+      return;
+    }
+    const pctInt = Math.round(Number(progressPct));
+    if (!Number.isInteger(pctInt) || pctInt < 0 || pctInt > 100) {
+      setError("Progress must be an integer between 0 and 100.");
+      return;
+    }
+
+    setSubmitting(mode);
+    try {
+      const endpoint = isEdit
+        ? `/api/activities/${activity!.id}`
+        : "/api/activities";
+      const method = isEdit ? "PATCH" : "POST";
+
+      const payload = isEdit
+        ? {
+            version: activity!.version,
+            applicationId: applicationId || null,
+            activityDate,
+            category,
+            title: title.trim(),
+            description: description.trim(),
+            ticketRef: ticketRef.trim() || null,
+            keyUpdate: keyUpdate.trim() || null,
+            nextWeekPlan: nextWeekPlan.trim() || null,
+            progressPct: pctInt,
+            picIds,
+          }
+        : {
+            ...(isAdmin ? { squadId } : {}),
+            applicationId: applicationId || null,
+            activityDate,
+            category,
+            title: title.trim(),
+            description: description.trim(),
+            ticketRef: ticketRef.trim() || null,
+            keyUpdate: keyUpdate.trim() || null,
+            nextWeekPlan: nextWeekPlan.trim() || null,
+            progressPct: pctInt,
+            picIds,
+            status: mode === "SUBMITTED" ? "SUBMITTED" : "DRAFT",
+          };
+
+      const res = await fetch(endpoint, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error ?? "Failed to save activity.");
+        return;
+      }
+
+      onSaved(data.activity, !isEdit, Boolean(data.resetFromApproved));
+      onClose();
+    } catch {
+      setError("Could not reach the server. Please try again.");
+    } finally {
+      setSubmitting(null);
+    }
+  }
+
+  function handleFormSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    submitActivity(isEdit ? "SAVE" : "DRAFT");
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={() => !submitting && onClose()}
+      title={isEdit ? "Edit Daily Activity" : "Log Daily Activity"}
+      description="All squad members can view logged activities. Dates and ISO weeks are anchored to Asia/Jakarta (WIB)."
+      size="lg"
+    >
+      <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
+        {isEdit && activity?.status === "APPROVED" && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950"
+          >
+            <AlertTriangle
+              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+              aria-hidden="true"
+            />
+            <span>
+              Saving changes will reset status to Submitted for re-approval.
+            </span>
+          </div>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800"
+          >
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
+              aria-hidden="true"
+            />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {isAdmin && !isEdit && (
+          <div>
+            <label
+              htmlFor="act-squad"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Squad
+            </label>
+            <select
+              id="act-squad"
+              disabled={Boolean(submitting)}
+              value={squadId}
+              onChange={(e) => {
+                setSquadId(e.target.value);
+                setApplicationId("");
+                setPicIds([]);
+              }}
+              className="mt-1 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700"
+            >
+              {squads.map((sq) => (
+                <option key={sq.id} value={sq.id}>
+                  {sq.code} — {sq.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label
+              htmlFor="act-date"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Activity Date (WIB)
+            </label>
+            <input
+              id="act-date"
+              type="date"
+              disabled={Boolean(submitting)}
+              value={activityDate}
+              onChange={(e) => setActivityDate(e.target.value)}
+              className="mt-1 block h-9 w-full rounded-lg border border-slate-300 px-3 font-mono text-sm text-slate-900 focus:border-teal-700"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="act-category"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Category
+            </label>
+            <select
+              id="act-category"
+              disabled={Boolean(submitting)}
+              value={category}
+              onChange={(e) => setCategory(e.target.value as ActivityCategory)}
+              className="mt-1 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700"
+            >
+              <option value="PROJECT">Project</option>
+              <option value="BAU">BAU</option>
+              <option value="PROD_ISSUE">Prod Issue</option>
+              <option value="CHANGE">Change</option>
+              <option value="IMPROVEMENT">Improvement</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="act-ticket"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Ticket Ref <span className="font-normal text-slate-400">(optional)</span>
+            </label>
+            <input
+              id="act-ticket"
+              type="text"
+              disabled={Boolean(submitting)}
+              value={ticketRef}
+              onChange={(e) => setTicketRef(e.target.value)}
+              placeholder="PIR- / CRQ- / INC-"
+              className="mt-1 block h-9 w-full rounded-lg border border-slate-300 px-3 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="act-app"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Application
+            </label>
+            <select
+              id="act-app"
+              disabled={Boolean(submitting)}
+              value={applicationId}
+              onChange={(e) => setApplicationId(e.target.value)}
+              className="mt-1 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700"
+            >
+              <option value="">Squad-wide / General</option>
+              {scopedApps.map((app) => (
+                <option key={app.id} value={app.id}>
+                  {app.code} — {app.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between text-xs">
+              <label
+                htmlFor="act-progress"
+                className="font-medium text-slate-700"
+              >
+                Progress (0–100%)
+              </label>
+              <span className="font-mono font-semibold text-teal-800 tabular-nums">
+                {progressPct}%
+              </span>
+            </div>
+            <div className="mt-1.5 flex items-center gap-3">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                disabled={Boolean(submitting)}
+                value={progressPct}
+                onChange={(e) => setProgressPct(Number(e.target.value))}
+                className="flex-1 accent-teal-700"
+              />
+              <input
+                id="act-progress"
+                type="number"
+                min={0}
+                max={100}
+                step={1}
+                disabled={Boolean(submitting)}
+                value={progressPct}
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  if (Number.isFinite(n)) {
+                    setProgressPct(Math.max(0, Math.min(100, Math.round(n))));
+                  }
+                }}
+                className="h-8 w-16 rounded-lg border border-slate-300 px-2 text-right font-mono text-xs text-slate-900 tabular-nums focus:border-teal-700"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="act-title"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Activity Title
+          </label>
+          <input
+            id="act-title"
+            type="text"
+            disabled={Boolean(submitting)}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Concise summary of the task or operational action"
+            className="mt-1 block h-9 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
+          />
+        </div>
+
+        <MultiPicSelect
+          members={scopedMembers}
+          selectedIds={picIds}
+          onChange={setPicIds}
+          disabled={Boolean(submitting)}
+        />
+
+        <div>
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor="act-description"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Keterangan / Details
+            </label>
+            <button
+              type="button"
+              disabled={Boolean(submitting)}
+              onClick={insertTemplate}
+              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium text-teal-700 hover:bg-teal-50 cursor-pointer"
+            >
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Insert Issue / RCA / Status template</span>
+            </button>
+          </div>
+          <textarea
+            id="act-description"
+            rows={4}
+            disabled={Boolean(submitting)}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Operational context, execution notes, or Issue / RCA / Status..."
+            className="mt-1 block w-full rounded-lg border border-slate-300 p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="act-key-update"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Key Update <span className="font-normal text-slate-400">(optional)</span>
+            </label>
+            <textarea
+              id="act-key-update"
+              rows={2}
+              disabled={Boolean(submitting)}
+              value={keyUpdate}
+              onChange={(e) => setKeyUpdate(e.target.value)}
+              placeholder="Headline outcome for weekly rollup"
+              className="mt-1 block w-full rounded-lg border border-slate-300 p-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="act-next-plan"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Next Week Plan{" "}
+              <span className="font-normal text-slate-400">(optional)</span>
+            </label>
+            <textarea
+              id="act-next-plan"
+              rows={2}
+              disabled={Boolean(submitting)}
+              value={nextWeekPlan}
+              onChange={(e) => setNextWeekPlan(e.target.value)}
+              placeholder="Planned follow-up actions"
+              className="mt-1 block w-full rounded-lg border border-slate-300 p-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-4">
+          <Button
+            variant="secondary"
+            onClick={onClose}
+            disabled={Boolean(submitting)}
+          >
+            Cancel
+          </Button>
+          {isEdit ? (
+            <Button
+              type="submit"
+              variant="primary"
+              loading={submitting === "SAVE"}
+            >
+              Save Changes
+            </Button>
+          ) : (
+            <>
+              <Button
+                type="submit"
+                variant="secondary"
+                loading={submitting === "DRAFT"}
+                disabled={submitting === "SUBMITTED"}
+              >
+                Save as Draft
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                loading={submitting === "SUBMITTED"}
+                disabled={submitting === "DRAFT"}
+                onClick={() => submitActivity("SUBMITTED")}
+              >
+                Save &amp; Submit
+              </Button>
+            </>
+          )}
+        </div>
+      </form>
+    </Modal>
+  );
+}

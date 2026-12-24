@@ -1,0 +1,136 @@
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { ActivitiesWorkspace } from "@/components/activities/ActivitiesWorkspace";
+import type { ActivityRecord } from "@/components/activities/StatusBadge";
+
+export default async function ActivitiesPage() {
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const { user } = session;
+  const isAdmin = user.role === "ADMIN";
+  const squadScope = isAdmin ? undefined : user.squadId ?? "__NONE__";
+
+  const [total, rawActivities, squads, apps, members] = await Promise.all([
+    !isAdmin && !user.squadId
+      ? Promise.resolve(0)
+      : db.dailyActivity.count({
+          where: isAdmin ? undefined : { squadId: squadScope },
+        }),
+    !isAdmin && !user.squadId
+      ? Promise.resolve([])
+      : db.dailyActivity.findMany({
+          where: isAdmin ? undefined : { squadId: squadScope },
+          orderBy: [{ activityDate: "desc" }, { updatedAt: "desc" }],
+          take: 25,
+          select: {
+            id: true,
+            squadId: true,
+            applicationId: true,
+            activityDate: true,
+            weekKey: true,
+            periodMonth: true,
+            category: true,
+            title: true,
+            description: true,
+            ticketRef: true,
+            keyUpdate: true,
+            nextWeekPlan: true,
+            progressPct: true,
+            status: true,
+            createdById: true,
+            submittedAt: true,
+            approvedById: true,
+            approvedAt: true,
+            isSelfApproved: true,
+            reviewComment: true,
+            version: true,
+            squad: { select: { id: true, code: true, name: true } },
+            application: { select: { id: true, code: true, name: true } },
+            createdBy: {
+              select: { id: true, username: true, displayName: true, role: true },
+            },
+            approvedBy: {
+              select: { id: true, username: true, displayName: true, role: true },
+            },
+            pics: {
+              orderBy: { id: "asc" },
+              select: {
+                id: true,
+                userId: true,
+                user: {
+                  select: {
+                    id: true,
+                    username: true,
+                    displayName: true,
+                    role: true,
+                  },
+                },
+              },
+            },
+          },
+        }),
+    isAdmin
+      ? db.squad.findMany({
+          where: { isActive: true },
+          orderBy: { code: "asc" },
+          select: { id: true, code: true, name: true },
+        })
+      : Promise.resolve([]),
+    !isAdmin && !user.squadId
+      ? Promise.resolve([])
+      : db.application.findMany({
+          where: {
+            ...(isAdmin ? {} : { squadId: squadScope }),
+            archivedAt: null,
+            status: { not: "ARCHIVED" },
+          },
+          orderBy: { code: "asc" },
+          select: { id: true, code: true, name: true, squadId: true },
+        }),
+    !isAdmin && !user.squadId
+      ? Promise.resolve([])
+      : db.user.findMany({
+          where: {
+            ...(isAdmin ? { squadId: { not: null } } : { squadId: squadScope }),
+            isActive: true,
+          },
+          orderBy: [{ role: "asc" }, { displayName: "asc" }],
+          select: {
+            id: true,
+            username: true,
+            displayName: true,
+            role: true,
+            squadId: true,
+          },
+        }),
+  ]);
+
+  const initialActivities: ActivityRecord[] = rawActivities.map((a) => ({
+    ...a,
+    activityDate: a.activityDate.toISOString(),
+    submittedAt: a.submittedAt ? a.submittedAt.toISOString() : null,
+    approvedAt: a.approvedAt ? a.approvedAt.toISOString() : null,
+  }));
+
+  const scopeLabel = isAdmin
+    ? "All Squads"
+    : user.squad
+      ? `${user.squad.code} · ${user.squad.name}`
+      : "Unassigned Squad";
+
+  return (
+    <ActivitiesWorkspace
+      userRole={user.role}
+      currentUserId={user.id}
+      userSquadId={user.squadId}
+      scopeLabel={scopeLabel}
+      initialActivities={initialActivities}
+      initialTotal={total}
+      squads={squads}
+      apps={apps}
+      members={members}
+    />
+  );
+}
