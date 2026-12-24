@@ -44,6 +44,10 @@ export interface ActivityRecord {
   approvedAt: string | null;
   isSelfApproved: boolean;
   reviewComment: string | null;
+  revisionCount: number;
+  lastResubmittedAt: string | null;
+  lastRevisionComment: string | null;
+  resubmissionNote: string | null;
   version: number;
   squad: { id: string; code: string; name: string };
   application: { id: string; code: string; name: string } | null;
@@ -80,9 +84,11 @@ const CATEGORY_META: Record<
 export function ActivityStatusBadge({
   status,
   isSelfApproved = false,
+  revisionCount = 0,
 }: {
   status: ActivityStatus;
   isSelfApproved?: boolean;
+  revisionCount?: number;
 }) {
   const meta = STATUS_META[status];
   return (
@@ -90,6 +96,11 @@ export function ActivityStatusBadge({
       <Badge variant={meta.variant} size="sm">
         {meta.label}
       </Badge>
+      {status === "SUBMITTED" && revisionCount > 0 && (
+        <Badge variant="neutral" size="sm">
+          Revised · Waiting Re-approval
+        </Badge>
+      )}
       {status === "APPROVED" && isSelfApproved && (
         <Badge variant="warning" size="sm">
           <ShieldCheck className="h-3 w-3" aria-hidden="true" />

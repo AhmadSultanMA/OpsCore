@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   CheckCircle2,
   ClipboardCheck,
+  History,
   MessageSquareWarning,
   ShieldCheck,
 } from "lucide-react";
@@ -37,12 +39,14 @@ export function ApprovalsQueue({
   initialItems,
   squads,
 }: ApprovalsQueueProps) {
+  const router = useRouter();
   const { toast } = useToast();
   const isAdmin = userRole === "ADMIN";
   const isTeamLead = userRole === "TEAM_LEAD";
 
   const [items, setItems] = useState<ActivityRecord[]>(initialItems);
   const [activeTab, setActiveTab] = useState<"team" | "mine">("team");
+  const [onlyRevised, setOnlyRevised] = useState(false);
   const [squadFilter, setSquadFilter] = useState("ALL");
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -63,14 +67,27 @@ export function ApprovalsQueue({
     [items, currentUserId]
   );
 
-  const visibleItems = useMemo(() => {
-    if (isAdmin) {
-      return squadFilter === "ALL"
+  const revisedCount = useMemo(() => {
+    const base = isAdmin
+      ? squadFilter === "ALL"
         ? items
-        : items.filter((i) => i.squadId === squadFilter);
-    }
-    return activeTab === "team" ? teamItems : myItems;
+        : items.filter((i) => i.squadId === squadFilter)
+      : activeTab === "team"
+        ? teamItems
+        : myItems;
+    return base.filter((i) => i.revisionCount > 0).length;
   }, [isAdmin, squadFilter, items, activeTab, teamItems, myItems]);
+
+  const visibleItems = useMemo(() => {
+    const base = isAdmin
+      ? squadFilter === "ALL"
+        ? items
+        : items.filter((i) => i.squadId === squadFilter)
+      : activeTab === "team"
+        ? teamItems
+        : myItems;
+    return onlyRevised ? base.filter((i) => i.revisionCount > 0) : base;
+  }, [isAdmin, squadFilter, items, activeTab, teamItems, myItems, onlyRevised]);
 
   async function handleApprove(item: ActivityRecord) {
     setBusyId(item.id);
@@ -88,6 +105,7 @@ export function ApprovalsQueue({
         return;
       }
       setItems((prev) => prev.filter((row) => row.id !== item.id));
+      router.refresh();
       toast({
         variant: "success",
         title: "Activity approved",
@@ -120,6 +138,7 @@ export function ApprovalsQueue({
         return;
       }
       setItems((prev) => prev.filter((row) => row.id !== item.id));
+      router.refresh();
       toast({
         variant: "success",
         title: "Self-approved",
@@ -161,6 +180,7 @@ export function ApprovalsQueue({
         return;
       }
       setItems((prev) => prev.filter((row) => row.id !== revisionTarget.id));
+      router.refresh();
       toast({
         variant: "info",
         title: "Returned for revision",
@@ -224,48 +244,67 @@ export function ApprovalsQueue({
       )}
 
       {isTeamLead && (
-        <div
-          role="tablist"
-          aria-label="Approval queue sections"
-          className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "team"}
-            onClick={() => setActiveTab("team")}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-              activeTab === "team"
-                ? "bg-white text-slate-900 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Approval queue sections"
+            className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1"
           >
-            <span>Team Submissions</span>
-            <Badge
-              variant={teamItems.length > 0 ? "info" : "neutral"}
-              size="sm"
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "team"}
+              onClick={() => setActiveTab("team")}
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+                activeTab === "team"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
             >
-              {teamItems.length}
-            </Badge>
-          </button>
+              <span>Team Submissions</span>
+              <Badge
+                variant={teamItems.length > 0 ? "info" : "neutral"}
+                size="sm"
+              >
+                {teamItems.length}
+              </Badge>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "mine"}
+              onClick={() => setActiveTab("mine")}
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+                activeTab === "mine"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <span>My Submitted Logs</span>
+              <Badge
+                variant={myItems.length > 0 ? "warning" : "neutral"}
+                size="sm"
+              >
+                {myItems.length}
+              </Badge>
+            </button>
+          </div>
 
           <button
             type="button"
-            role="tab"
-            aria-selected={activeTab === "mine"}
-            onClick={() => setActiveTab("mine")}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-              activeTab === "mine"
-                ? "bg-white text-slate-900 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+            aria-pressed={onlyRevised}
+            onClick={() => setOnlyRevised((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              onlyRevised
+                ? "border-teal-700 bg-teal-50 text-teal-900"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
-            <span>My Submitted Logs</span>
-            <Badge
-              variant={myItems.length > 0 ? "warning" : "neutral"}
-              size="sm"
-            >
-              {myItems.length}
+            <History className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Needs Re-approval</span>
+            <Badge variant={onlyRevised ? "primary" : "neutral"} size="sm">
+              {revisedCount}
             </Badge>
           </button>
         </div>
@@ -327,6 +366,12 @@ export function ApprovalsQueue({
                         </Badge>
                       )}
                       <ActivityStatusBadge status={item.status} />
+                      {item.revisionCount > 0 && (
+                        <Badge variant="primary" size="sm">
+                          <History className="h-3 w-3" aria-hidden="true" />
+                          <span>Revised (v{item.revisionCount})</span>
+                        </Badge>
+                      )}
                     </div>
 
                     <h3 className="text-base font-semibold text-slate-900">
@@ -370,6 +415,28 @@ export function ApprovalsQueue({
                     )}
                   </div>
                 )}
+
+                {item.revisionCount > 0 &&
+                  (item.lastRevisionComment || item.resubmissionNote) && (
+                    <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:grid-cols-2">
+                      <div>
+                        <p className="font-semibold text-slate-700">
+                          Previous feedback requested
+                        </p>
+                        <p className="mt-0.5 text-slate-600">
+                          {item.lastRevisionComment || "—"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="font-semibold text-slate-700">
+                          Author&apos;s revision note
+                        </p>
+                        <p className="mt-0.5 text-slate-800">
+                          {item.resubmissionNote || "No revision note provided."}
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600">

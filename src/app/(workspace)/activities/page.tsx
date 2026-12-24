@@ -45,6 +45,10 @@ export default async function ActivitiesPage() {
             approvedAt: true,
             isSelfApproved: true,
             reviewComment: true,
+            revisionCount: true,
+            lastResubmittedAt: true,
+            lastRevisionComment: true,
+            resubmissionNote: true,
             version: true,
             squad: { select: { id: true, code: true, name: true } },
             application: { select: { id: true, code: true, name: true } },
@@ -112,6 +116,9 @@ export default async function ActivitiesPage() {
     activityDate: a.activityDate.toISOString(),
     submittedAt: a.submittedAt ? a.submittedAt.toISOString() : null,
     approvedAt: a.approvedAt ? a.approvedAt.toISOString() : null,
+    lastResubmittedAt: a.lastResubmittedAt
+      ? a.lastResubmittedAt.toISOString()
+      : null,
   }));
 
   const scopeLabel = isAdmin

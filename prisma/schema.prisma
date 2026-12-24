@@ -220,9 +220,13 @@ model DailyActivity {
   approvedById     String?
   approvedBy       User?             @relation("ActivityApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
   approvedAt       DateTime?
-  isSelfApproved   Boolean           @default(false)
-  reviewComment    String?
-  version          Int               @default(1)
+  isSelfApproved      Boolean           @default(false)
+  reviewComment       String?
+  revisionCount       Int               @default(0)
+  lastResubmittedAt   DateTime?
+  lastRevisionComment String?
+  resubmissionNote    String?
+  version             Int               @default(1)
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
   pics             ActivityPic[]

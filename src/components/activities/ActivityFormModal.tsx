@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { AlertCircle, AlertTriangle, FileText } from "lucide-react";
+import { AlertCircle, AlertTriangle, FileText, Info, MessageSquareWarning } from "lucide-react";
 import type { ActivityCategory, Role } from "@prisma/client";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -30,7 +30,12 @@ export interface ActivityFormModalProps {
   apps: ActivityAppOption[];
   members: ActivityMemberOption[];
   onClose: () => void;
-  onSaved: (activity: ActivityRecord, isNew: boolean, resetFromApproved: boolean) => void;
+  onSaved: (
+    activity: ActivityRecord,
+    isNew: boolean,
+    resetFromApproved: boolean,
+    resubmitted: boolean
+  ) => void;
 }
 
 export function ActivityFormModal({
@@ -59,10 +64,13 @@ export function ActivityFormModal({
   const [nextWeekPlan, setNextWeekPlan] = useState("");
   const [progressPct, setProgressPct] = useState(50);
   const [picIds, setPicIds] = useState<string[]>([]);
+  const [resubmissionNote, setResubmissionNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState<"DRAFT" | "SUBMITTED" | "SAVE" | null>(
-    null
-  );
+  const [submitting, setSubmitting] = useState<
+    "DRAFT" | "SUBMITTED" | "SAVE" | "RESUBMIT" | null
+  >(null);
+
+  const isRevisionRequested = isEdit && activity?.status === "REVISION_REQUESTED";
 
   useEffect(() => {
     if (!open) return;
@@ -87,6 +95,7 @@ export function ActivityFormModal({
         .map((p) => p.userId)
         .filter((uid) => activeSquadIds.size === 0 || activeSquadIds.has(uid));
       setPicIds(filteredPics);
+      setResubmissionNote(activity.resubmissionNote ?? "");
     } else {
       const initialSquad = isAdmin ? squads[0]?.id ?? "" : userSquadId ?? "";
       setSquadId(initialSquad);
@@ -100,6 +109,7 @@ export function ActivityFormModal({
       setNextWeekPlan("");
       setProgressPct(50);
       setPicIds(isAdmin ? [] : [currentUserId]);
+      setResubmissionNote("");
     }
   }, [open, activity, isAdmin, squads, userSquadId, currentUserId, members]);
 
@@ -119,7 +129,9 @@ export function ActivityFormModal({
     );
   }
 
-  async function submitActivity(mode: "DRAFT" | "SUBMITTED" | "SAVE") {
+  async function submitActivity(
+    mode: "DRAFT" | "SUBMITTED" | "SAVE" | "RESUBMIT"
+  ) {
     setError(null);
 
     if (!title.trim()) {
@@ -160,6 +172,10 @@ export function ActivityFormModal({
             nextWeekPlan: nextWeekPlan.trim() || null,
             progressPct: pctInt,
             picIds,
+            ...(mode === "RESUBMIT" ? { resubmit: true } : {}),
+            ...(isRevisionRequested || activity?.status === "APPROVED"
+              ? { resubmissionNote: resubmissionNote.trim() || null }
+              : {}),
           }
         : {
             ...(isAdmin ? { squadId } : {}),
@@ -188,7 +204,12 @@ export function ActivityFormModal({
         return;
       }
 
-      onSaved(data.activity, !isEdit, Boolean(data.resetFromApproved));
+      onSaved(
+        data.activity,
+        !isEdit,
+        Boolean(data.resetFromApproved),
+        Boolean(data.resubmitted)
+      );
       onClose();
     } catch {
       setError("Could not reach the server. Please try again.");
@@ -199,18 +220,44 @@ export function ActivityFormModal({
 
   function handleFormSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    submitActivity(isEdit ? "SAVE" : "DRAFT");
+    submitActivity(
+      isRevisionRequested ? "RESUBMIT" : isEdit ? "SAVE" : "DRAFT"
+    );
   }
 
   return (
     <Modal
       open={open}
       onClose={() => !submitting && onClose()}
-      title={isEdit ? "Edit Daily Activity" : "Log Daily Activity"}
+      title={
+        isRevisionRequested
+          ? "Revise & Resubmit Activity"
+          : isEdit
+            ? "Edit Daily Activity"
+            : "Log Daily Activity"
+      }
       description="All squad members can view logged activities. Dates and ISO weeks are anchored to Asia/Jakarta (WIB)."
       size="lg"
     >
       <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
+        {isRevisionRequested && activity?.reviewComment && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950"
+          >
+            <MessageSquareWarning
+              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-semibold">Team Lead Feedback</p>
+              <p className="mt-0.5 text-xs text-amber-900">
+                {activity.reviewComment}
+              </p>
+            </div>
+          </div>
+        )}
+
         {isEdit && activity?.status === "APPROVED" && (
           <div
             role="status"
@@ -486,6 +533,35 @@ export function ActivityFormModal({
           </div>
         </div>
 
+        {(isRevisionRequested || (isEdit && activity?.status === "APPROVED")) && (
+          <div>
+            <label
+              htmlFor="act-resubmission-note"
+              className="block text-xs font-medium text-slate-700"
+            >
+              What did you revise?{" "}
+              <span className="font-normal text-slate-400">(optional)</span>
+            </label>
+            <input
+              id="act-resubmission-note"
+              type="text"
+              disabled={Boolean(submitting)}
+              value={resubmissionNote}
+              onChange={(e) => setResubmissionNote(e.target.value)}
+              placeholder="Summarize what you updated for your Team Lead's re-approval"
+              className="mt-1 block h-9 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
+            />
+          </div>
+        )}
+
+        <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          <Info className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+          <span>
+            Highlight / Critical flags are set only by the Team Lead inside
+            Weekly Reports.
+          </span>
+        </div>
+
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-4">
           <Button
             variant="secondary"
@@ -494,7 +570,27 @@ export function ActivityFormModal({
           >
             Cancel
           </Button>
-          {isEdit ? (
+          {isRevisionRequested ? (
+            <>
+              <Button
+                type="button"
+                variant="secondary"
+                loading={submitting === "SAVE"}
+                disabled={submitting === "RESUBMIT"}
+                onClick={() => submitActivity("SAVE")}
+              >
+                Save Changes Only
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                loading={submitting === "RESUBMIT"}
+                disabled={submitting === "SAVE"}
+              >
+                Save &amp; Resubmit for Approval
+              </Button>
+            </>
+          ) : isEdit ? (
             <Button
               type="submit"
               variant="primary"

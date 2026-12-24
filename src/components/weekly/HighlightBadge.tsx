@@ -14,8 +14,12 @@ const WEEKLY_STATUS_META: Record<
 
 export function HighlightBadge({ className = "" }: { className?: string }) {
   return (
-    <Badge variant="danger" size="sm" className={className}>
-      <Flame className="h-3 w-3" aria-hidden="true" />
+    <Badge
+      variant="warning"
+      size="sm"
+      className={`border-amber-300 bg-amber-50 text-amber-950 ${className}`.trim()}
+    >
+      <Flame className="h-3 w-3 text-orange-600" aria-hidden="true" />
       <span>Highlight / Critical</span>
     </Badge>
   );

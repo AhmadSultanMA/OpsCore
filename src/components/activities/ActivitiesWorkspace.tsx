@@ -220,7 +220,8 @@ export function ActivitiesWorkspace({
   function handleSaved(
     saved: ActivityRecord,
     isNew: boolean,
-    resetFromApproved: boolean
+    resetFromApproved: boolean,
+    resubmitted: boolean
   ) {
     if (isNew) {
       setActivities((prev) => [saved, ...prev]);
@@ -238,12 +239,16 @@ export function ActivitiesWorkspace({
       );
       toast({
         variant: resetFromApproved ? "info" : "success",
-        title: resetFromApproved
-          ? "Saved and reset to Submitted"
-          : "Activity updated",
+        title: resubmitted
+          ? "Revised & resubmitted for approval"
+          : resetFromApproved
+            ? "Saved and reset to Submitted"
+            : "Activity updated",
         description: resetFromApproved
           ? "Because this activity was previously approved, it now requires re-approval."
-          : undefined,
+          : resubmitted
+            ? "Sent back to your Squad Team Lead with your revision details."
+            : undefined,
       });
     }
   }
@@ -311,9 +316,8 @@ export function ActivitiesWorkspace({
             <tbody className="divide-y divide-slate-200 align-top">
               {activities.map((row) => {
                 const editable = canEditRow(row);
-                const canSubmit =
-                  editable &&
-                  (row.status === "DRAFT" || row.status === "REVISION_REQUESTED");
+                const isRevisionRequested = row.status === "REVISION_REQUESTED";
+                const canSubmitDraft = editable && row.status === "DRAFT";
                 const canDelete = editable && row.status === "DRAFT";
 
                 return (
@@ -383,6 +387,28 @@ export function ActivitiesWorkspace({
                           </div>
                         </div>
                       )}
+                      {row.status === "SUBMITTED" &&
+                        row.revisionCount > 0 &&
+                        (row.lastRevisionComment || row.resubmissionNote) && (
+                          <div className="mt-2 space-y-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-600">
+                            {row.lastRevisionComment && (
+                              <p>
+                                <span className="font-semibold text-slate-700">
+                                  Previous feedback (addressed):
+                                </span>{" "}
+                                {row.lastRevisionComment}
+                              </p>
+                            )}
+                            {row.resubmissionNote && (
+                              <p>
+                                <span className="font-semibold text-slate-700">
+                                  What was revised:
+                                </span>{" "}
+                                {row.resubmissionNote}
+                              </p>
+                            )}
+                          </div>
+                        )}
                     </td>
 
                     <td className="px-4 py-3">
@@ -417,6 +443,7 @@ export function ActivitiesWorkspace({
                       <ActivityStatusBadge
                         status={row.status}
                         isSelfApproved={row.isSelfApproved}
+                        revisionCount={row.revisionCount}
                       />
                       {row.approvedBy && row.status === "APPROVED" && (
                         <p className="mt-1 text-[11px] text-slate-500">
@@ -427,7 +454,20 @@ export function ActivitiesWorkspace({
 
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center justify-end gap-1">
-                        {canSubmit && (
+                        {editable && isRevisionRequested && (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => {
+                              setEditing(row);
+                              setFormOpen(true);
+                            }}
+                          >
+                            <Send className="h-3 w-3" aria-hidden="true" />
+                            <span>Revise &amp; Resubmit</span>
+                          </Button>
+                        )}
+                        {canSubmitDraft && (
                           <Button
                             variant="primary"
                             size="sm"
@@ -438,7 +478,7 @@ export function ActivitiesWorkspace({
                             <span>Submit</span>
                           </Button>
                         )}
-                        {editable && (
+                        {editable && !isRevisionRequested && (
                           <Button
                             variant="ghost"
                             size="sm"

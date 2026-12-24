@@ -28,6 +28,10 @@ const DAILY_ACTIVITY_SELECT = {
   approvedAt: true,
   isSelfApproved: true,
   reviewComment: true,
+  revisionCount: true,
+  lastResubmittedAt: true,
+  lastRevisionComment: true,
+  resubmissionNote: true,
   version: true,
   createdAt: true,
   updatedAt: true,
@@ -148,6 +152,7 @@ export async function PATCH(
         squadId: true,
         applicationId: true,
         status: true,
+        reviewComment: true,
         createdById: true,
         version: true,
         pics: { select: { userId: true } },
@@ -232,6 +237,9 @@ export async function PATCH(
       : undefined;
 
     const wasApproved = existing.status === "APPROVED";
+    const isResubmittingRevision =
+      existing.status === "REVISION_REQUESTED" && payload.resubmit === true;
+    const now = new Date();
 
     const updated = await db.$transaction(async (tx) => {
       let unlinkedWeeklyReportId: string | null = null;
@@ -298,13 +306,28 @@ export async function PATCH(
           ...(payload.progressPct !== undefined
             ? { progressPct: payload.progressPct }
             : {}),
+          ...(payload.resubmissionNote !== undefined
+            ? { resubmissionNote: payload.resubmissionNote || null }
+            : {}),
           ...(wasApproved
             ? {
                 status: "SUBMITTED",
-                submittedAt: new Date(),
+                submittedAt: now,
+                lastResubmittedAt: now,
+                revisionCount: { increment: 1 },
                 approvedById: null,
                 approvedAt: null,
                 isSelfApproved: false,
+              }
+            : {}),
+          ...(isResubmittingRevision
+            ? {
+                status: "SUBMITTED",
+                submittedAt: now,
+                lastResubmittedAt: now,
+                lastRevisionComment: existing.reviewComment,
+                reviewComment: null,
+                revisionCount: { increment: 1 },
               }
             : {}),
           updatedById: user.id,
@@ -354,13 +377,16 @@ export async function PATCH(
           actorId: user.id,
           entityType: "DailyActivity",
           entityId: fresh.id,
-          action: wasApproved
-            ? "ACTIVITY_EDITED_RESET_TO_SUBMITTED"
-            : "ACTIVITY_UPDATED",
+          action: isResubmittingRevision
+            ? "ACTIVITY_RESUBMITTED"
+            : wasApproved
+              ? "ACTIVITY_EDITED_RESET_TO_SUBMITTED"
+              : "ACTIVITY_UPDATED",
           squadId: fresh.squadId,
           metadata: {
             previousStatus: existing.status,
             newStatus: fresh.status,
+            revisionCount: fresh.revisionCount,
             previousVersion: payload.version,
             newVersion: fresh.version,
             unlinkedWeeklyReportId,
@@ -373,7 +399,11 @@ export async function PATCH(
     });
 
     return NextResponse.json(
-      { activity: updated, resetFromApproved: wasApproved },
+      {
+        activity: updated,
+        resetFromApproved: wasApproved,
+        resubmitted: isResubmittingRevision,
+      },
       { status: 200 }
     );
   } catch (error) {

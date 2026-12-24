@@ -147,7 +147,7 @@ function RollupRow({
   return (
     <article
       className={`rounded-xl border bg-white p-5 space-y-4 ${
-        isHighlight ? "border-rose-300" : "border-slate-200"
+        isHighlight ? "border-amber-300" : "border-slate-200"
       }`}
     >
       {/* Top source activity header */}
@@ -207,7 +207,7 @@ function RollupRow({
                 type="checkbox"
                 checked={isHighlight}
                 onChange={(e) => setIsHighlight(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 accent-rose-600"
+                className="h-4 w-4 rounded border-slate-300 accent-amber-600"
               />
               <span>Flag Highlight / Critical</span>
             </label>
@@ -274,8 +274,8 @@ function RollupRow({
           </div>
 
           {isHighlight && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50/60 p-3">
-              <label className="block text-xs font-semibold text-rose-900">
+            <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3">
+              <label className="block text-xs font-semibold text-amber-950">
                 Highlight / Escalation Reason (visible on Pak Suhendra&apos;s
                 Highlights feed)
               </label>
@@ -285,7 +285,7 @@ function RollupRow({
                 value={highlightReason}
                 onChange={(e) => setHighlightReason(e.target.value)}
                 placeholder="Why does this require Department Head visibility or risk tracking?"
-                className="mt-1.5 block h-8 w-full rounded-lg border border-rose-300 bg-white px-2.5 text-xs text-slate-900 focus:border-rose-600"
+                className="mt-1.5 block h-8 w-full rounded-lg border border-amber-300 bg-white px-2.5 text-xs text-slate-900 focus:border-amber-600"
               />
             </div>
           )}
@@ -316,7 +316,7 @@ function RollupRow({
           </div>
 
           {item.isHighlight && item.highlightReason && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900">
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
               <span className="font-semibold">Highlight reason:</span>{" "}
               {item.highlightReason}
             </div>

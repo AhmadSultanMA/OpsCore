@@ -289,6 +289,12 @@ export const updateActivitySchema = z.object({
   nextWeekPlan: z.string().trim().max(2000).nullable().optional(),
   progressPct: progressPctSchema.optional(),
   picIds: z.array(entityIdSchema).min(1).max(20).optional(),
+  resubmit: z.boolean().optional(),
+  resubmissionNote: z.string().trim().max(2000).nullable().optional(),
+});
+
+export const submitActivitySchema = z.object({
+  resubmissionNote: z.string().trim().max(2000).nullable().optional(),
 });
 
 export const reviewCommentSchema = z.object({

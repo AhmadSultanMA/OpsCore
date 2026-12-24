@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { writeAuditLog } from "@/lib/audit";
 import { assertSquadAccess, handleApiError, requireSession } from "@/lib/rbac";
+import { submitActivitySchema } from "@/lib/validation";
 
 const DAILY_ACTIVITY_SELECT = {
   id: true,
@@ -26,6 +27,10 @@ const DAILY_ACTIVITY_SELECT = {
   approvedAt: true,
   isSelfApproved: true,
   reviewComment: true,
+  revisionCount: true,
+  lastResubmittedAt: true,
+  lastRevisionComment: true,
+  resubmissionNote: true,
   version: true,
   createdAt: true,
   updatedAt: true,
@@ -62,12 +67,25 @@ export async function POST(
     const { user } = await requireSession(req);
     const { id } = await context.params;
 
+    let resubmissionNote: string | null | undefined = undefined;
+    const contentLength = req.headers.get("content-length");
+    if (contentLength && contentLength !== "0") {
+      try {
+        const rawBody = await req.json();
+        const parsed = submitActivitySchema.parse(rawBody);
+        resubmissionNote = parsed.resubmissionNote ?? null;
+      } catch {
+        // Ignore empty body
+      }
+    }
+
     const existing = await db.dailyActivity.findUnique({
       where: { id },
       select: {
         id: true,
         squadId: true,
         status: true,
+        reviewComment: true,
         createdById: true,
       },
     });
@@ -101,12 +119,26 @@ export async function POST(
       );
     }
 
+    const isResubmission = existing.status === "REVISION_REQUESTED";
+    const now = new Date();
+
     const updated = await db.$transaction(async (tx) => {
       const saved = await tx.dailyActivity.update({
         where: { id: existing.id },
         data: {
           status: "SUBMITTED",
-          submittedAt: new Date(),
+          submittedAt: now,
+          ...(isResubmission
+            ? {
+                lastRevisionComment: existing.reviewComment,
+                reviewComment: null,
+                lastResubmittedAt: now,
+                revisionCount: { increment: 1 },
+                ...(resubmissionNote !== undefined
+                  ? { resubmissionNote: resubmissionNote || null }
+                  : {}),
+              }
+            : {}),
           updatedById: user.id,
           version: { increment: 1 },
         },
@@ -118,11 +150,12 @@ export async function POST(
           actorId: user.id,
           entityType: "DailyActivity",
           entityId: saved.id,
-          action: "ACTIVITY_SUBMITTED",
+          action: isResubmission ? "ACTIVITY_RESUBMITTED" : "ACTIVITY_SUBMITTED",
           squadId: saved.squadId,
           metadata: {
             previousStatus: existing.status,
             newStatus: "SUBMITTED",
+            revisionCount: saved.revisionCount,
             weekKey: saved.weekKey,
           },
         },
