@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AlertCircle, AlertTriangle, UserCheck } from "lucide-react";
-import type { AppStatus, Criticality } from "@prisma/client";
+import type { AppStatus, Criticality, Role } from "@prisma/client";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import type { AppListItem } from "./AppCard";
@@ -22,6 +22,12 @@ export interface SquadWithLeadOption {
 
 export interface CreateAppModalProps {
   open: boolean;
+  userRole: Role;
+  currentUser: {
+    id: string;
+    username: string;
+    displayName: string;
+  };
   squads: SquadWithLeadOption[];
   onClose: () => void;
   onCreated: (app: AppListItem) => void;
@@ -29,10 +35,13 @@ export interface CreateAppModalProps {
 
 export function CreateAppModal({
   open,
+  userRole,
+  currentUser,
   squads,
   onClose,
   onCreated,
 }: CreateAppModalProps) {
+  const isTeamLead = userRole === "TEAM_LEAD";
   const [squadId, setSquadId] = useState("");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
@@ -60,9 +69,9 @@ export function CreateAppModal({
     [squads, squadId]
   );
 
-  const hasActiveTeamLead = Boolean(
-    selectedSquad?.teamLead && selectedSquad.teamLead.isActive
-  );
+  const hasActiveTeamLead = isTeamLead
+    ? Boolean(selectedSquad)
+    : Boolean(selectedSquad?.teamLead && selectedSquad.teamLead.isActive);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -146,7 +155,11 @@ export function CreateAppModal({
       open={open}
       onClose={onClose}
       title="New Application Project"
-      description="Assign the project to a squad. The squad's active Team Lead becomes the application owner automatically."
+      description={
+        isTeamLead
+          ? "Create a new application directly in your squad. You are automatically assigned as the Team Lead owner."
+          : "Assign the project to a squad. The squad's active Team Lead becomes the application owner automatically."
+      }
       size="md"
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -168,21 +181,39 @@ export function CreateAppModal({
             htmlFor="app-squad"
             className="block text-sm font-medium text-slate-800"
           >
-            Target Squad
+            {isTeamLead ? "Squad" : "Target Squad"}
           </label>
-          <select
-            id="app-squad"
-            disabled={submitting}
-            value={squadId}
-            onChange={(e) => setSquadId(e.target.value)}
-            className="mt-1.5 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700 disabled:bg-slate-50"
-          >
-            {squads.map((sq) => (
-              <option key={sq.id} value={sq.id}>
-                {sq.code} ({sq.unitCode}) — {sq.name}
-              </option>
-            ))}
-          </select>
+          {isTeamLead ? (
+            <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900">
+              {selectedSquad ? (
+                <>
+                  <span className="rounded border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono text-xs font-semibold text-teal-900">
+                    {selectedSquad.code}
+                  </span>
+                  <span className="text-xs font-medium text-slate-600">
+                    {selectedSquad.unitCode}
+                  </span>
+                  <span className="text-slate-700">— {selectedSquad.name}</span>
+                </>
+              ) : (
+                <span className="text-slate-500">No active squad assigned</span>
+              )}
+            </div>
+          ) : (
+            <select
+              id="app-squad"
+              disabled={submitting}
+              value={squadId}
+              onChange={(e) => setSquadId(e.target.value)}
+              className="mt-1.5 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700 disabled:bg-slate-50"
+            >
+              {squads.map((sq) => (
+                <option key={sq.id} value={sq.id}>
+                  {sq.code} ({sq.unitCode}) — {sq.name}
+                </option>
+              ))}
+            </select>
+          )}
 
           {selectedSquad && (
             <div
@@ -199,12 +230,20 @@ export function CreateAppModal({
                     aria-hidden="true"
                   />
                   <span>
-                    Auto-assigned Team Lead Owner:{" "}
+                    {isTeamLead
+                      ? "Team Lead Owner: "
+                      : "Auto-assigned Team Lead Owner: "}
                     <strong className="font-semibold">
-                      {selectedSquad.teamLead!.displayName}
+                      {isTeamLead
+                        ? currentUser.displayName
+                        : selectedSquad.teamLead!.displayName}
                     </strong>{" "}
                     <span className="font-mono text-teal-800">
-                      (@{selectedSquad.teamLead!.username})
+                      (@
+                      {isTeamLead
+                        ? currentUser.username
+                        : selectedSquad.teamLead!.username}
+                      )
                     </span>
                   </span>
                 </>

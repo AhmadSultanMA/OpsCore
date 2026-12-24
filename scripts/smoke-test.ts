@@ -61,6 +61,7 @@ async function apiJson(
 
 async function main() {
   const prisma = process.env.DATABASE_URL ? new PrismaClient() : null;
+  const createdAppIds: string[] = [];
   const createdActivityIds: string[] = [];
   let createdWeeklyReportId: string | null = null;
   const activeActors: SessionActor[] = [];
@@ -100,6 +101,73 @@ async function main() {
       cookie: irza.cookie,
     });
     assert.equal(irzaCrossApp.status, 403, "Officer cross-squad app GET must return 403");
+
+    // 2b. Application creation RBAC:
+    //     - OFFICER POST /api/apps -> 403
+    //     - TEAM_LEAD POST /api/apps for another squad -> 403
+    //     - TEAM_LEAD POST /api/apps for own squad -> 201 (immediately ACTIVE, owner = TL)
+    //     - ADMIN POST /api/apps for target squad -> 201 (owner = squad TL)
+    const officerCreateApp = await apiJson("/api/apps", {
+      method: "POST",
+      cookie: irza.cookie,
+      body: JSON.stringify({
+        squadId: irza.user.squadId,
+        code: "SMOKE-OFF-DENY",
+        name: "[SMOKE] Officer Denied App",
+      }),
+    });
+    assert.equal(officerCreateApp.status, 403, "Officer POST /api/apps must return 403");
+
+    const tlCrossCreateApp = await apiJson("/api/apps", {
+      method: "POST",
+      cookie: yan.cookie,
+      body: JSON.stringify({
+        squadId: fajar.user.squadId,
+        code: "SMOKE-TL-CROSS",
+        name: "[SMOKE] TL Cross-Squad Denied App",
+      }),
+    });
+    assert.equal(tlCrossCreateApp.status, 403, "TL cross-squad POST /api/apps must return 403");
+
+    const tlCreateApp = await apiJson("/api/apps", {
+      method: "POST",
+      cookie: yan.cookie,
+      body: JSON.stringify({
+        squadId: yan.user.squadId,
+        code: "SMOKE-TL-OWN",
+        name: "[SMOKE] TL Created App",
+      }),
+    });
+    assert.equal(tlCreateApp.status, 201, "TL own-squad POST /api/apps must return 201");
+    const tlCreatedApp = tlCreateApp.data.app as {
+      id: string;
+      status: string;
+      ownerTeamLeadId: string;
+      squadId: string;
+    };
+    createdAppIds.push(tlCreatedApp.id);
+    assert.equal(tlCreatedApp.status, "ACTIVE");
+    assert.equal(tlCreatedApp.squadId, yan.user.squadId);
+    assert.equal(tlCreatedApp.ownerTeamLeadId, yan.user.id);
+
+    const adminCreateApp = await apiJson("/api/apps", {
+      method: "POST",
+      cookie: suhendra.cookie,
+      body: JSON.stringify({
+        squadId: yan.user.squadId,
+        code: "SMOKE-ADM-APP",
+        name: "[SMOKE] Admin Created App",
+      }),
+    });
+    assert.equal(adminCreateApp.status, 201, "ADMIN POST /api/apps must return 201");
+    const adminCreatedApp = adminCreateApp.data.app as {
+      id: string;
+      status: string;
+      ownerTeamLeadId: string;
+    };
+    createdAppIds.push(adminCreatedApp.id);
+    assert.equal(adminCreatedApp.status, "ACTIVE");
+    assert.equal(adminCreatedApp.ownerTeamLeadId, yan.user.id);
 
     // 3. Account hierarchy boundaries:
     //    - irza POST /api/users -> 403
@@ -335,11 +403,24 @@ async function main() {
           .deleteMany({ where: { id: { in: createdActivityIds } } })
           .catch(() => {});
       }
+      if (createdAppIds.length > 0) {
+        await prisma.application
+          .deleteMany({ where: { id: { in: createdAppIds } } })
+          .catch(() => {});
+      }
       await prisma.auditLog
         .deleteMany({
           where: {
             OR: [
-              { entityId: { in: [...createdActivityIds, ...(createdWeeklyReportId ? [createdWeeklyReportId] : [])] } },
+              {
+                entityId: {
+                  in: [
+                    ...createdAppIds,
+                    ...createdActivityIds,
+                    ...(createdWeeklyReportId ? [createdWeeklyReportId] : []),
+                  ],
+                },
+              },
               { entityType: "User", action: { in: ["AUTH_LOGIN", "AUTH_LOGOUT"] } },
             ],
           },

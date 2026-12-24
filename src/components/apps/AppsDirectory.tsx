@@ -11,6 +11,11 @@ import { CreateAppModal, type SquadWithLeadOption } from "./CreateAppModal";
 
 export interface AppsDirectoryProps {
   userRole: Role;
+  currentUser: {
+    id: string;
+    username: string;
+    displayName: string;
+  };
   ownSquadLabel: string;
   initialApps: AppListItem[];
   squads: SquadWithLeadOption[];
@@ -18,6 +23,7 @@ export interface AppsDirectoryProps {
 
 export function AppsDirectory({
   userRole,
+  currentUser,
   ownSquadLabel,
   initialApps,
   squads,
@@ -34,6 +40,8 @@ export function AppsDirectory({
 
   const isFirstRender = useRef(true);
   const isAdmin = userRole === "ADMIN";
+  const canCreateApp =
+    userRole === "ADMIN" || (userRole === "TEAM_LEAD" && squads.length > 0);
   const canToggleArchived = userRole === "ADMIN" || userRole === "TEAM_LEAD";
 
   useEffect(() => {
@@ -166,7 +174,7 @@ export function AppsDirectory({
           </p>
         </div>
 
-        {isAdmin && (
+        {canCreateApp && (
           <Button variant="primary" onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>New Project</span>
@@ -261,8 +269,10 @@ export function AppsDirectory({
           description={
             query || squadFilter !== "ALL" || criticalityFilter !== "ALL" || statusFilter !== "ALL"
               ? "Try broadening your search keyword or clearing active filters."
-              : isAdmin
-                ? "Create your first application project and assign it to a squad."
+              : canCreateApp
+                ? isAdmin
+                  ? "Create your first application project and assign it to a squad."
+                  : "Create your first application project for your squad."
                 : "No applications have been assigned to your squad yet."
           }
           action={
@@ -274,7 +284,7 @@ export function AppsDirectory({
               <Button variant="secondary" size="sm" onClick={resetFilters}>
                 Reset filters
               </Button>
-            ) : isAdmin ? (
+            ) : canCreateApp ? (
               <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>New Project</span>
@@ -290,9 +300,11 @@ export function AppsDirectory({
         </div>
       )}
 
-      {isAdmin && (
+      {canCreateApp && (
         <CreateAppModal
           open={createOpen}
+          userRole={userRole}
+          currentUser={currentUser}
           squads={squads}
           onClose={() => setCreateOpen(false)}
           onCreated={handleCreated}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -89,6 +89,24 @@ const STATUS_BADGE: Record<AppStatus, { label: string; variant: BadgeVariant }> 
     ARCHIVED: { label: "Archived", variant: "danger" },
   };
 
+const BLOCK_TYPE_ORDER: DossierBlock["type"][] = [
+  "MARKDOWN",
+  "KEY_VALUE",
+  "LINK_CARD",
+  "CONTACT",
+  "MILESTONE",
+  "INCIDENT_NOTE",
+];
+
+const BLOCK_TYPE_LABELS: Record<DossierBlock["type"], string> = {
+  MARKDOWN: "Markdown",
+  KEY_VALUE: "Key / Value",
+  LINK_CARD: "Link Card",
+  CONTACT: "Contacts",
+  MILESTONE: "Milestones",
+  INCIDENT_NOTE: "Incident Note",
+};
+
 function formatWibTimestamp(iso: string): string {
   try {
     return (
@@ -137,6 +155,32 @@ export function AppDossierClient({
   const [reloading, setReloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [conflictVersion, setConflictVersion] = useState<number | null>(null);
+  const [blockTypeFilter, setBlockTypeFilter] = useState<
+    "ALL" | DossierBlock["type"]
+  >("ALL");
+
+  const blockTypeCounts = useMemo(() => {
+    const counts: Partial<Record<DossierBlock["type"], number>> = {};
+    for (const block of app.dossierBlocks) {
+      counts[block.type] = (counts[block.type] ?? 0) + 1;
+    }
+    return counts;
+  }, [app.dossierBlocks]);
+
+  const activeBlockTypes = useMemo(
+    () => BLOCK_TYPE_ORDER.filter((type) => (blockTypeCounts[type] ?? 0) > 0),
+    [blockTypeCounts]
+  );
+
+  const effectiveBlockFilter =
+    blockTypeFilter !== "ALL" && (blockTypeCounts[blockTypeFilter] ?? 0) === 0
+      ? "ALL"
+      : blockTypeFilter;
+
+  const visibleBlocks = useMemo(() => {
+    if (effectiveBlockFilter === "ALL") return app.dossierBlocks;
+    return app.dossierBlocks.filter((b) => b.type === effectiveBlockFilter);
+  }, [app.dossierBlocks, effectiveBlockFilter]);
 
   function enterEditMode() {
     setDraftName(app.name);
@@ -250,6 +294,12 @@ export function AppDossierClient({
           : [],
       };
       setApp(saved);
+      if (
+        blockTypeFilter !== "ALL" &&
+        !saved.dossierBlocks.some((b) => b.type === blockTypeFilter)
+      ) {
+        setBlockTypeFilter("ALL");
+      }
       setEditing(false);
       toast({
         variant: "success",
@@ -587,9 +637,51 @@ export function AppDossierClient({
               }
             />
           ) : (
-            app.dossierBlocks.map((block) => (
-              <BlockRenderer key={block.id} block={block} />
-            ))
+            <>
+              <div
+                role="tablist"
+                aria-label="Filter dossier blocks by type"
+                className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2.5"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={effectiveBlockFilter === "ALL"}
+                  onClick={() => setBlockTypeFilter("ALL")}
+                  className={`inline-flex h-8 items-center rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer tabular-nums ${
+                    effectiveBlockFilter === "ALL"
+                      ? "border-teal-700 bg-teal-700 text-white"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-teal-500 hover:text-teal-900"
+                  }`}
+                >
+                  All ({app.dossierBlocks.length})
+                </button>
+                {activeBlockTypes.map((type) => {
+                  const count = blockTypeCounts[type] ?? 0;
+                  const isActive = effectiveBlockFilter === type;
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setBlockTypeFilter(type)}
+                      className={`inline-flex h-8 items-center rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer tabular-nums ${
+                        isActive
+                          ? "border-teal-700 bg-teal-700 text-white"
+                          : "border-slate-200 bg-white text-slate-700 hover:border-teal-500 hover:text-teal-900"
+                      }`}
+                    >
+                      {BLOCK_TYPE_LABELS[type]} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+
+              {visibleBlocks.map((block) => (
+                <BlockRenderer key={block.id} block={block} />
+              ))}
+            </>
           )}
         </div>
       )}

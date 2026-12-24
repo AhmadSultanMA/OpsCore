@@ -138,7 +138,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const { user: actor } = await requireRole(["ADMIN"], req);
+    const { user: actor } = await requireRole(["ADMIN", "TEAM_LEAD"], req);
 
     let rawBody: unknown;
     try {
@@ -152,8 +152,21 @@ export async function POST(req: Request) {
 
     const payload = createAppSchema.parse(rawBody);
 
+    const isTeamLead = actor.role === "TEAM_LEAD";
+    if (isTeamLead) {
+      if (!actor.squadId) {
+        return NextResponse.json(
+          { error: "Forbidden: no squad assigned to this Team Lead" },
+          { status: 403 }
+        );
+      }
+      assertSquadAccess(actor, payload.squadId);
+    }
+
+    const targetSquadId = isTeamLead ? actor.squadId! : payload.squadId;
+
     const squad = await db.squad.findUnique({
-      where: { id: payload.squadId },
+      where: { id: targetSquadId },
       select: {
         id: true,
         code: true,
@@ -176,19 +189,25 @@ export async function POST(req: Request) {
       );
     }
 
-    if (
-      !squad.teamLeadId ||
-      !squad.teamLead ||
-      !squad.teamLead.isActive ||
-      squad.teamLead.role !== "TEAM_LEAD"
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "Selected squad has no active Team Lead assigned. Assign an active Team Lead before creating a project.",
-        },
-        { status: 400 }
-      );
+    let ownerTeamLeadId: string;
+    if (isTeamLead) {
+      ownerTeamLeadId = actor.id;
+    } else {
+      if (
+        !squad.teamLeadId ||
+        !squad.teamLead ||
+        !squad.teamLead.isActive ||
+        squad.teamLead.role !== "TEAM_LEAD"
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Selected squad has no active Team Lead assigned. Assign an active Team Lead before creating a project.",
+          },
+          { status: 400 }
+        );
+      }
+      ownerTeamLeadId = squad.teamLeadId;
     }
 
     const sme1Id = payload.sme1Id ?? null;
@@ -242,7 +261,7 @@ export async function POST(req: Request) {
           aliases: payload.aliases,
           summary: payload.summary ?? null,
           squadId: squad.id,
-          ownerTeamLeadId: squad.teamLeadId!,
+          ownerTeamLeadId,
           sme1Id,
           sme2Id,
           status: payload.status,
@@ -264,6 +283,8 @@ export async function POST(req: Request) {
           action: "APP_CREATED",
           squadId: app.squadId,
           metadata: {
+            actorRole: actor.role,
+            squadId: app.squadId,
             code: app.code,
             name: app.name,
             ownerTeamLeadId: app.ownerTeamLeadId,

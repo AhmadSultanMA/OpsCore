@@ -16,6 +16,7 @@ export default async function ApplicationsPage() {
 
   const { user } = session;
   const isAdmin = user.role === "ADMIN";
+  const isTeamLead = user.role === "TEAM_LEAD";
 
   const [rawApps, rawSquads] = await Promise.all([
     !isAdmin && !user.squadId
@@ -48,7 +49,25 @@ export default async function ApplicationsPage() {
             },
           },
         })
-      : Promise.resolve([]),
+      : isTeamLead && user.squadId
+        ? db.squad.findMany({
+            where: { id: user.squadId, isActive: true },
+            select: {
+              id: true,
+              code: true,
+              name: true,
+              unit: { select: { code: true } },
+              teamLead: {
+                select: {
+                  id: true,
+                  username: true,
+                  displayName: true,
+                  isActive: true,
+                },
+              },
+            },
+          })
+        : Promise.resolve([]),
   ]);
 
   const initialApps: AppListItem[] = rawApps.map((app) => {
@@ -95,6 +114,11 @@ export default async function ApplicationsPage() {
   return (
     <AppsDirectory
       userRole={user.role}
+      currentUser={{
+        id: user.id,
+        username: user.username,
+        displayName: user.displayName,
+      }}
       ownSquadLabel={ownSquadLabel}
       initialApps={initialApps}
       squads={squads}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowDown,
@@ -116,13 +116,46 @@ export function DossierBlockEditor({
   disabled = false,
 }: DossierBlockEditorProps) {
   const [previewIds, setPreviewIds] = useState<Record<string, boolean>>({});
+  const [highlightedBlockId, setHighlightedBlockId] = useState<string | null>(
+    null
+  );
+  const [pendingFocusId, setPendingFocusId] = useState<string | null>(null);
+  const titleInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) {
+        clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!pendingFocusId) return;
+    const input = titleInputRefs.current[pendingFocusId];
+    if (input) {
+      input.focus();
+      input.select();
+      setPendingFocusId(null);
+    }
+  }, [pendingFocusId, blocks]);
 
   function reindex(list: DossierBlock[]): DossierBlock[] {
     return list.map((b, index) => ({ ...b, order: index }));
   }
 
   function addBlock(type: DossierBlock["type"]) {
-    onChange(reindex([...blocks, buildEmptyBlock(type, blocks.length)]));
+    const newBlock = buildEmptyBlock(type, 0);
+    onChange(reindex([newBlock, ...blocks]));
+    setPendingFocusId(newBlock.id);
+    setHighlightedBlockId(newBlock.id);
+    if (highlightTimerRef.current) {
+      clearTimeout(highlightTimerRef.current);
+    }
+    highlightTimerRef.current = setTimeout(() => {
+      setHighlightedBlockId((curr) => (curr === newBlock.id ? null : curr));
+    }, 1500);
   }
 
   function updateBlock(index: number, nextBlock: DossierBlock) {
@@ -217,7 +250,11 @@ export function DossierBlockEditor({
           {blocks.map((block, index) => (
             <div
               key={block.id}
-              className="rounded-xl border border-slate-200 bg-white p-4 space-y-3"
+              className={`rounded-xl border bg-white p-4 space-y-3 transition-all duration-300 ${
+                highlightedBlockId === block.id
+                  ? "border-teal-500 ring-2 ring-teal-500/40"
+                  : "border-slate-200"
+              }`}
             >
               {/* Block header & reorder controls */}
               <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
@@ -225,6 +262,9 @@ export function DossierBlockEditor({
                   {block.type.replace("_", " ")}
                 </Badge>
                 <input
+                  ref={(el) => {
+                    titleInputRefs.current[block.id] = el;
+                  }}
                   type="text"
                   disabled={disabled}
                   value={block.title}
