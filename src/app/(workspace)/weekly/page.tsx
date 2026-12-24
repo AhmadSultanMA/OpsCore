@@ -2,7 +2,10 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getWibWeekInfo } from "@/lib/week";
-import { WEEKLY_REPORT_LIST_SELECT } from "@/lib/weekly-sync";
+import {
+  getActiveNewRound,
+  WEEKLY_REPORT_LIST_SELECT,
+} from "@/lib/weekly-sync";
 import {
   WeeklyListClient,
   type WeeklyReportSummary,
@@ -33,24 +36,35 @@ export default async function WeeklyReportsPage() {
       : Promise.resolve([]),
   ]);
 
-  const initialReports: WeeklyReportSummary[] = rows.map((r) => ({
-    id: r.id,
-    squadId: r.squadId,
-    weekKey: r.weekKey,
-    periodLabel: r.periodLabel,
-    status: r.status,
-    executiveSummary: r.executiveSummary,
-    itemCount: r.items.length,
-    highlightCount: r.items.filter((i) => i.isHighlight).length,
-    updatedAt: r.updatedAt.toISOString(),
-    squad: {
-      id: r.squad.id,
-      code: r.squad.code,
-      name: r.squad.name,
-    },
-    submittedBy: r.submittedBy,
-    reviewedBy: r.reviewedBy,
-  }));
+  const initialReports: WeeklyReportSummary[] = rows.map((r) => {
+    const activeNewRound = getActiveNewRound(r.status, r.submissionCount);
+    const newItemsCount =
+      activeNewRound !== null
+        ? r.items.filter((i) => i.addedInRound === activeNewRound).length
+        : 0;
+
+    return {
+      id: r.id,
+      squadId: r.squadId,
+      weekKey: r.weekKey,
+      periodLabel: r.periodLabel,
+      status: r.status,
+      executiveSummary: r.executiveSummary,
+      submissionCount: r.submissionCount,
+      updateNote: r.updateNote,
+      itemCount: r.items.length,
+      highlightCount: r.items.filter((i) => i.isHighlight).length,
+      newItemsCount,
+      updatedAt: r.updatedAt.toISOString(),
+      squad: {
+        id: r.squad.id,
+        code: r.squad.code,
+        name: r.squad.name,
+      },
+      submittedBy: r.submittedBy,
+      reviewedBy: r.reviewedBy,
+    };
+  });
 
   const scopeLabel = isAdmin
     ? "All Squads"

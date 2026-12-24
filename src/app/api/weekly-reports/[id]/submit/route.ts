@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { writeAuditLog } from "@/lib/audit";
 import { assertSquadAccess, handleApiError, requireRole } from "@/lib/rbac";
+import { submitWeeklyReportSchema } from "@/lib/validation";
 import {
   syncWeeklyReportItems,
   WEEKLY_REPORT_DETAIL_SELECT,
@@ -15,6 +16,20 @@ export async function POST(
     const { user } = await requireRole(["TEAM_LEAD"], req);
     const { id } = await context.params;
 
+    let updateNoteInput: string | null | undefined = undefined;
+    const contentLength = req.headers.get("content-length");
+    if (contentLength && contentLength !== "0") {
+      try {
+        const rawBody = await req.json();
+        const parsed = submitWeeklyReportSchema.parse(rawBody);
+        updateNoteInput = parsed.updateNote;
+      } catch (err) {
+        if (err && typeof err === "object" && "issues" in err) {
+          throw err;
+        }
+      }
+    }
+
     const existing = await db.weeklyReport.findUnique({
       where: { id },
       select: {
@@ -22,6 +37,8 @@ export async function POST(
         squadId: true,
         weekKey: true,
         status: true,
+        submissionCount: true,
+        updateNote: true,
       },
     });
 
@@ -47,8 +64,17 @@ export async function POST(
       );
     }
 
+    const isResubmission = existing.submissionCount >= 1;
+    const nextRound = existing.submissionCount + 1;
+
     const updated = await db.$transaction(async (tx) => {
       const sync = await syncWeeklyReportItems(tx, existing.id);
+
+      const resolvedUpdateNote = isResubmission
+        ? updateNoteInput !== undefined
+          ? updateNoteInput
+          : existing.updateNote
+        : null;
 
       const saved = await tx.weeklyReport.update({
         where: { id: existing.id },
@@ -56,6 +82,8 @@ export async function POST(
           status: "SUBMITTED",
           submittedById: user.id,
           submittedAt: new Date(),
+          submissionCount: nextRound,
+          updateNote: resolvedUpdateNote,
           version: { increment: 1 },
         },
         select: WEEKLY_REPORT_DETAIL_SELECT,
@@ -66,11 +94,16 @@ export async function POST(
           actorId: user.id,
           entityType: "WeeklyReport",
           entityId: saved.id,
-          action: "WEEKLY_REPORT_SUBMITTED",
+          action: isResubmission
+            ? "WEEKLY_REPORT_RESUBMITTED"
+            : "WEEKLY_REPORT_SUBMITTED",
           squadId: saved.squadId,
           metadata: {
             weekKey: saved.weekKey,
+            submissionCount: saved.submissionCount,
+            updateNote: saved.updateNote,
             itemCount: sync.total,
+            addedOnSubmit: sync.added,
           },
         },
         tx

@@ -71,6 +71,11 @@ export default async function WeeklyReportDetailPage({
     submittedAt: report.submittedAt ? report.submittedAt.toISOString() : null,
     reviewedAt: report.reviewedAt ? report.reviewedAt.toISOString() : null,
     reviewComment: report.reviewComment,
+    submissionCount: report.submissionCount,
+    previousSubmittedAt: report.previousSubmittedAt
+      ? report.previousSubmittedAt.toISOString()
+      : null,
+    updateNote: report.updateNote,
     version: report.version,
     squad: {
       id: report.squad.id,
@@ -93,6 +98,7 @@ export default async function WeeklyReportDetailPage({
       nextWeekPlan: item.nextWeekPlan,
       isHighlight: item.isHighlight,
       highlightReason: item.highlightReason,
+      addedInRound: item.addedInRound,
       sortOrder: item.sortOrder,
       application: item.application,
       dailyActivity: item.dailyActivity

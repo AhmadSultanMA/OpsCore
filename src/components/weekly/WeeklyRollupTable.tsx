@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Save, ShieldCheck } from "lucide-react";
-import type { ActivityCategory } from "@prisma/client";
+import type { ActivityCategory, WeeklyReportStatus } from "@prisma/client";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { ActivityCategoryBadge } from "@/components/activities/StatusBadge";
-import { HighlightBadge } from "./HighlightBadge";
+import { HighlightBadge, NewlyAddedItemBadge } from "./HighlightBadge";
 
 export interface RollupItemData {
   id: string;
@@ -19,6 +19,7 @@ export interface RollupItemData {
   nextWeekPlan: string | null;
   isHighlight: boolean;
   highlightReason: string | null;
+  addedInRound: number;
   sortOrder: number;
   application: {
     id: string;
@@ -49,6 +50,8 @@ interface EditableRollupRowProps {
   reportId: string;
   item: RollupItemData;
   canEdit: boolean;
+  isNewlyAdded: boolean;
+  reportStatus?: WeeklyReportStatus;
   onItemSaved: (updated: RollupItemData) => void;
 }
 
@@ -56,6 +59,8 @@ function RollupRow({
   reportId,
   item,
   canEdit,
+  isNewlyAdded,
+  reportStatus,
   onItemSaved,
 }: EditableRollupRowProps) {
   const { toast } = useToast();
@@ -143,17 +148,28 @@ function RollupRow({
   }
 
   const act = item.dailyActivity;
+  const isApprovedReport = reportStatus === "APPROVED";
 
   return (
     <article
-      className={`rounded-xl border bg-white p-5 space-y-4 ${
-        isHighlight ? "border-amber-300" : "border-slate-200"
+      className={`rounded-xl border p-5 space-y-4 ${
+        isHighlight
+          ? "border-amber-300 bg-white"
+          : isNewlyAdded && !isApprovedReport
+            ? "border-sky-300 bg-sky-50/20"
+            : "border-slate-200 bg-white"
       }`}
     >
       {/* Top source activity header */}
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div className="space-y-1.5 min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
+            {isNewlyAdded && (
+              <NewlyAddedItemBadge
+                round={item.addedInRound}
+                isApproved={isApprovedReport}
+              />
+            )}
             {item.application ? (
               <span className="rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono text-xs font-semibold text-teal-900">
                 {item.application.code}
@@ -331,11 +347,15 @@ export function WeeklyRollupTable({
   reportId,
   items,
   canEdit,
+  activeNewRound = null,
+  reportStatus,
   onItemSaved,
 }: {
   reportId: string;
   items: RollupItemData[];
   canEdit: boolean;
+  activeNewRound?: number | null;
+  reportStatus?: WeeklyReportStatus;
   onItemSaved: (updated: RollupItemData) => void;
 }) {
   return (
@@ -346,6 +366,10 @@ export function WeeklyRollupTable({
           reportId={reportId}
           item={item}
           canEdit={canEdit}
+          isNewlyAdded={
+            activeNewRound !== null && item.addedInRound === activeNewRound
+          }
+          reportStatus={reportStatus}
           onItemSaved={onItemSaved}
         />
       ))}

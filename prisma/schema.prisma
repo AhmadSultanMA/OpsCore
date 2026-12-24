@@ -264,9 +264,12 @@ model WeeklyReport {
   submittedAt      DateTime?
   reviewedById     String?
   reviewedBy       User?              @relation("WeeklyReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
-  reviewedAt       DateTime?
-  reviewComment    String?
-  version          Int                @default(1)
+  reviewedAt          DateTime?
+  reviewComment       String?
+  submissionCount     Int                @default(0)
+  previousSubmittedAt DateTime?
+  updateNote          String?
+  version             Int                @default(1)
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
   items            WeeklyReportItem[]
@@ -288,6 +291,7 @@ model WeeklyReportItem {
   nextWeekPlan         String?
   isHighlight          Boolean        @default(false)
   highlightReason      String?
+  addedInRound         Int            @default(1)
   sortOrder            Int            @default(0)
   createdAt            DateTime       @default(now())
   updatedAt            DateTime       @updatedAt

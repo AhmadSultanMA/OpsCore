@@ -314,6 +314,11 @@ export const createWeeklyReportSchema = z.object({
 export const updateWeeklyReportSchema = z.object({
   version: z.number().int().min(1),
   executiveSummary: z.string().trim().max(10000).nullable().optional(),
+  updateNote: z.string().trim().max(2000).nullable().optional(),
+});
+
+export const submitWeeklyReportSchema = z.object({
+  updateNote: z.string().trim().max(2000).nullable().optional(),
 });
 
 export const updateWeeklyReportItemSchema = z.object({

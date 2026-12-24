@@ -32,6 +32,9 @@ export async function POST(
         squadId: true,
         weekKey: true,
         status: true,
+        submissionCount: true,
+        submittedAt: true,
+        previousSubmittedAt: true,
       },
     });
 
@@ -54,6 +57,9 @@ export async function POST(
         where: { id: existing.id },
         data: {
           status: "REVISION_REQUESTED",
+          submissionCount: Math.max(existing.submissionCount, 1),
+          previousSubmittedAt:
+            existing.submittedAt ?? existing.previousSubmittedAt ?? new Date(),
           reviewedById: user.id,
           reviewedAt: new Date(),
           reviewComment,

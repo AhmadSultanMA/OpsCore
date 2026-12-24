@@ -21,6 +21,7 @@ import {
 import {
   HighlightBadge,
   WeeklyStatusBadge,
+  WeeklyUpdatedBadge,
 } from "@/components/weekly/HighlightBadge";
 
 export default async function DashboardPage() {
@@ -66,9 +67,13 @@ export default async function DashboardPage() {
             weekKey: true,
             periodLabel: true,
             executiveSummary: true,
+            submissionCount: true,
+            updateNote: true,
             squad: { select: { code: true, name: true } },
             submittedBy: { select: { displayName: true } },
-            items: { select: { id: true, isHighlight: true } },
+            items: {
+              select: { id: true, isHighlight: true, addedInRound: true },
+            },
           },
         }),
         db.weeklyReportItem.findMany({
@@ -268,41 +273,62 @@ export default async function DashboardPage() {
               </p>
             ) : (
               <div className="divide-y divide-slate-100">
-                {pendingReports.map((rep) => (
-                  <div
-                    key={rep.id}
-                    className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-teal-900">
-                          {rep.squad.code}
-                        </span>
-                        <span className="font-mono text-xs text-slate-600">
-                          {rep.weekKey}
-                        </span>
-                        {rep.items.some((i) => i.isHighlight) && (
-                          <HighlightBadge />
+                {pendingReports.map((rep) => {
+                  const newCount =
+                    rep.submissionCount > 1
+                      ? rep.items.filter(
+                          (i) => i.addedInRound === rep.submissionCount
+                        ).length
+                      : 0;
+
+                  return (
+                    <div
+                      key={rep.id}
+                      className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-xs font-semibold text-teal-900">
+                            {rep.squad.code}
+                          </span>
+                          <span className="font-mono text-xs text-slate-600">
+                            {rep.weekKey}
+                          </span>
+                          <WeeklyUpdatedBadge
+                            submissionCount={rep.submissionCount}
+                            newItemsCount={newCount}
+                            status="SUBMITTED"
+                          />
+                          {rep.items.some((i) => i.isHighlight) && (
+                            <HighlightBadge />
+                          )}
+                        </div>
+                        <p className="mt-1 text-sm font-medium text-slate-900">
+                          {rep.periodLabel}
+                        </p>
+                        {rep.submissionCount > 1 && rep.updateNote && (
+                          <p className="mt-0.5 line-clamp-1 text-xs font-medium text-sky-900">
+                            Update note: {rep.updateNote}
+                          </p>
+                        )}
+                        {rep.executiveSummary && (
+                          <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
+                            {rep.executiveSummary}
+                          </p>
                         )}
                       </div>
-                      <p className="mt-1 text-sm font-medium text-slate-900">
-                        {rep.periodLabel}
-                      </p>
-                      {rep.executiveSummary && (
-                        <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
-                          {rep.executiveSummary}
-                        </p>
-                      )}
+                      <Link
+                        href={`/weekly/${rep.id}`}
+                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-teal-700 bg-teal-700 px-3 text-xs font-medium text-white hover:bg-teal-800"
+                      >
+                        <span>
+                          {rep.submissionCount > 1 ? "Review Update" : "Review"}
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
                     </div>
-                    <Link
-                      href={`/weekly/${rep.id}`}
-                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-teal-700 bg-teal-700 px-3 text-xs font-medium text-white hover:bg-teal-800"
-                    >
-                      <span>Review</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>

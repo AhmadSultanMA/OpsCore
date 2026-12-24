@@ -8,7 +8,11 @@ import type { Role, WeeklyReportStatus } from "@prisma/client";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
-import { HighlightBadge, WeeklyStatusBadge } from "./HighlightBadge";
+import {
+  HighlightBadge,
+  WeeklyStatusBadge,
+  WeeklyUpdatedBadge,
+} from "./HighlightBadge";
 
 export interface WeeklyReportSummary {
   id: string;
@@ -17,8 +21,11 @@ export interface WeeklyReportSummary {
   periodLabel: string;
   status: WeeklyReportStatus;
   executiveSummary: string | null;
+  submissionCount: number;
+  updateNote: string | null;
   itemCount: number;
   highlightCount: number;
+  newItemsCount: number;
   updatedAt: string;
   squad: {
     id: string;
@@ -54,6 +61,12 @@ export function WeeklyListClient({
   const [openingWeek, setOpeningWeek] = useState(false);
   const [squadFilter, setSquadFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [updatedOnly, setUpdatedOnly] = useState(false);
+
+  const updatedCount = useMemo(
+    () => initialReports.filter((r) => r.submissionCount > 1).length,
+    [initialReports]
+  );
 
   const filteredReports = useMemo(() => {
     return initialReports.filter((r) => {
@@ -63,9 +76,12 @@ export function WeeklyListClient({
       if (statusFilter !== "ALL" && r.status !== statusFilter) {
         return false;
       }
+      if (updatedOnly && r.submissionCount <= 1) {
+        return false;
+      }
       return true;
     });
-  }, [initialReports, isAdmin, squadFilter, statusFilter]);
+  }, [initialReports, isAdmin, squadFilter, statusFilter, updatedOnly]);
 
   async function handleGenerateOrOpenWeek() {
     if (!/^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(weekKeyInput.trim())) {
@@ -186,6 +202,18 @@ export function WeeklyListClient({
           <option value="APPROVED">Approved</option>
           <option value="REVISION_REQUESTED">Revision Requested</option>
         </select>
+
+        <button
+          type="button"
+          onClick={() => setUpdatedOnly((prev) => !prev)}
+          className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${
+            updatedOnly
+              ? "border-sky-700 bg-sky-700 text-white"
+              : "border-slate-300 bg-white text-slate-700 hover:border-sky-600 hover:text-sky-900"
+          }`}
+        >
+          <span>Updated / Resubmitted ({updatedCount})</span>
+        </button>
       </div>
 
       {filteredReports.length === 0 ? (
@@ -215,12 +243,23 @@ export function WeeklyListClient({
                     {rep.squad.code}
                   </span>
                   <WeeklyStatusBadge status={rep.status} />
+                  <WeeklyUpdatedBadge
+                    submissionCount={rep.submissionCount}
+                    newItemsCount={rep.newItemsCount}
+                    status={rep.status}
+                  />
                   {rep.highlightCount > 0 && <HighlightBadge />}
                 </div>
 
                 <h3 className="text-base font-semibold text-slate-900 group-hover:text-teal-800 transition-colors">
                   {rep.periodLabel} — {rep.squad.name}
                 </h3>
+
+                {rep.submissionCount > 1 && rep.updateNote && (
+                  <p className="line-clamp-1 max-w-[80ch] text-xs font-medium text-sky-900">
+                    Update note (v{rep.submissionCount}): {rep.updateNote}
+                  </p>
+                )}
 
                 {rep.executiveSummary && (
                   <p className="line-clamp-2 max-w-[80ch] text-sm text-slate-600">

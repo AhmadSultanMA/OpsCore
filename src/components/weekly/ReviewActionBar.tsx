@@ -5,11 +5,15 @@ import { AlertCircle, CheckCircle2, MessageSquareWarning } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
+import { WeeklyUpdatedBadge } from "./HighlightBadge";
 
 export interface ReviewActionBarProps {
   reportId: string;
   weekKey: string;
   squadCode: string;
+  submissionCount?: number;
+  newItemsCount?: number;
+  updateNote?: string | null;
   onReviewed: (updatedReport: unknown) => void;
 }
 
@@ -17,6 +21,9 @@ export function ReviewActionBar({
   reportId,
   weekKey,
   squadCode,
+  submissionCount = 1,
+  newItemsCount = 0,
+  updateNote = null,
   onReviewed,
 }: ReviewActionBarProps) {
   const { toast } = useToast();
@@ -69,45 +76,106 @@ export function ReviewActionBar({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-3">
-        <div className="text-sm text-teal-950">
-          <span className="font-semibold">Department Head Review</span> ·{" "}
-          <span className="text-teal-800">
-            This weekly report has been submitted by{" "}
-            <span className="font-mono font-medium">{squadCode}</span> and is
-            awaiting your sign-off.
-          </span>
+      <div
+        className={`rounded-xl border px-4 py-3.5 space-y-2.5 ${
+          submissionCount > 1
+            ? "border-sky-300 bg-sky-50/70"
+            : "border-teal-200 bg-teal-50/70"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`font-semibold ${
+                  submissionCount > 1 ? "text-sky-950" : "text-teal-950"
+                }`}
+              >
+                Department Head Review
+              </span>
+              {submissionCount > 1 && (
+                <WeeklyUpdatedBadge
+                  submissionCount={submissionCount}
+                  newItemsCount={newItemsCount}
+                  status="SUBMITTED"
+                />
+              )}
+            </div>
+            <p
+              className={
+                submissionCount > 1 ? "text-sky-900 text-xs sm:text-sm" : "text-teal-800 text-xs sm:text-sm"
+              }
+            >
+              {submissionCount > 1 ? (
+                <>
+                  This weekly report was <strong>updated and resubmitted</strong>{" "}
+                  by <span className="font-mono font-semibold">{squadCode}</span>
+                  {newItemsCount > 0 ? (
+                    <>
+                      {" "}
+                      with{" "}
+                      <strong>
+                        {newItemsCount} newly added{" "}
+                        {newItemsCount === 1 ? "activity" : "activities"}
+                      </strong>{" "}
+                      marked below
+                    </>
+                  ) : null}
+                  {" "}and requires your re-approval.
+                </>
+              ) : (
+                <>
+                  This weekly report has been submitted by{" "}
+                  <span className="font-mono font-medium">{squadCode}</span> and
+                  is awaiting your sign-off.
+                </>
+              )}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setComment("");
+                setError(null);
+                setReturnOpen(true);
+              }}
+            >
+              <MessageSquareWarning
+                className="h-3.5 w-3.5 text-amber-700"
+                aria-hidden="true"
+              />
+              <span>Return for Revision</span>
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setComment("");
+                setError(null);
+                setApproveOpen(true);
+              }}
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {submissionCount > 1
+                  ? "Approve Updated Report"
+                  : "Approve Weekly Report"}
+              </span>
+            </Button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              setComment("");
-              setError(null);
-              setReturnOpen(true);
-            }}
-          >
-            <MessageSquareWarning
-              className="h-3.5 w-3.5 text-amber-700"
-              aria-hidden="true"
-            />
-            <span>Return for Revision</span>
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              setComment("");
-              setError(null);
-              setApproveOpen(true);
-            }}
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Approve Weekly Report</span>
-          </Button>
-        </div>
+        {submissionCount > 1 && updateNote && (
+          <div className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-xs text-slate-800">
+            <span className="font-semibold text-sky-950">
+              Team Lead update note:
+            </span>{" "}
+            {updateNote}
+          </div>
+        )}
       </div>
 
       {/* Approve Modal */}

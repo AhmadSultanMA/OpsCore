@@ -98,6 +98,9 @@ export async function PATCH(
           ...(payload.executiveSummary !== undefined
             ? { executiveSummary: payload.executiveSummary }
             : {}),
+          ...(payload.updateNote !== undefined
+            ? { updateNote: payload.updateNote }
+            : {}),
           version: { increment: 1 },
         },
       });

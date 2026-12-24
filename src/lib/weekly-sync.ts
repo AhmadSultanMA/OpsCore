@@ -14,6 +14,9 @@ export const WEEKLY_REPORT_LIST_SELECT = {
   reviewedById: true,
   reviewedAt: true,
   reviewComment: true,
+  submissionCount: true,
+  previousSubmittedAt: true,
+  updateNote: true,
   version: true,
   createdAt: true,
   updatedAt: true,
@@ -37,6 +40,7 @@ export const WEEKLY_REPORT_LIST_SELECT = {
     select: {
       id: true,
       isHighlight: true,
+      addedInRound: true,
     },
   },
 } satisfies Prisma.WeeklyReportSelect;
@@ -51,6 +55,7 @@ export const WEEKLY_REPORT_ITEM_SELECT = {
   nextWeekPlan: true,
   isHighlight: true,
   highlightReason: true,
+  addedInRound: true,
   sortOrder: true,
   createdAt: true,
   updatedAt: true,
@@ -114,6 +119,9 @@ export const WEEKLY_REPORT_DETAIL_SELECT = {
   reviewedById: true,
   reviewedAt: true,
   reviewComment: true,
+  submissionCount: true,
+  previousSubmittedAt: true,
+  updateNote: true,
   version: true,
   createdAt: true,
   updatedAt: true,
@@ -146,6 +154,16 @@ export const WEEKLY_REPORT_DETAIL_SELECT = {
  * - Preserves existing narrative fields and isHighlight/highlightReason on already-synced items
  * - Prunes items whose linked DailyActivity is no longer APPROVED
  */
+export function getActiveNewRound(
+  status: "DRAFT" | "SUBMITTED" | "APPROVED" | "REVISION_REQUESTED",
+  submissionCount: number
+): number | null {
+  if (status === "DRAFT" || status === "REVISION_REQUESTED") {
+    return submissionCount >= 1 ? submissionCount + 1 : null;
+  }
+  return submissionCount > 1 ? submissionCount : null;
+}
+
 export async function syncWeeklyReportItems(
   tx: Prisma.TransactionClient,
   reportId: string
@@ -156,8 +174,11 @@ export async function syncWeeklyReportItems(
       id: true,
       squadId: true,
       weekKey: true,
+      submissionCount: true,
     },
   });
+
+  const targetRound = report.submissionCount + 1;
 
   const approvedActivities = await tx.dailyActivity.findMany({
     where: {
@@ -236,6 +257,7 @@ export async function syncWeeklyReportItems(
         nextWeekPlan: act.nextWeekPlan ?? null,
         isHighlight: false,
         highlightReason: null,
+        addedInRound: targetRound,
         sortOrder: maxSortOrder,
       },
     });
