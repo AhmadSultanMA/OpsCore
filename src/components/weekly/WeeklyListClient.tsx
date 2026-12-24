@@ -155,6 +155,7 @@ export function WeeklyListClient({
               type="week"
               value={weekKeyInput}
               onChange={(e) => setWeekKeyInput(e.target.value)}
+              suppressHydrationWarning
               className="h-8 rounded-lg border border-slate-300 px-2.5 font-mono text-xs text-slate-900 focus:border-teal-700"
             />
             <Button
@@ -185,6 +186,7 @@ export function WeeklyListClient({
             aria-label="Filter by team"
             value={squadFilter}
             onChange={(e) => setSquadFilter(e.target.value)}
+            suppressHydrationWarning
             className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-teal-700"
           >
             <option value="ALL">All Teams</option>
@@ -200,6 +202,7 @@ export function WeeklyListClient({
           aria-label="Filter by status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
+          suppressHydrationWarning
           className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-teal-700"
         >
           <option value="ALL">All Statuses</option>
@@ -212,6 +215,7 @@ export function WeeklyListClient({
         <button
           type="button"
           onClick={() => setUpdatedOnly((prev) => !prev)}
+          suppressHydrationWarning
           className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${updatedOnly
               ? "border-sky-700 bg-sky-700 text-white"
               : "border-slate-300 bg-white text-slate-700 hover:border-sky-600 hover:text-sky-900"

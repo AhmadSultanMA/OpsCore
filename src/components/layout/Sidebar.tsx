@@ -113,6 +113,7 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
+            suppressHydrationWarning
             className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -123,6 +124,7 @@ export function Sidebar({
             onClick={onToggleCollapse}
             aria-label={isCompact ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!isCompact}
+            suppressHydrationWarning
             className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
           >
             {isCompact ? (

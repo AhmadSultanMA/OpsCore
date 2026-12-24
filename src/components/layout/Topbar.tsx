@@ -89,6 +89,7 @@ export function Topbar({ user, onOpenMobileMenu }: TopbarProps) {
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open navigation menu"
+          suppressHydrationWarning
           className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden cursor-pointer"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
@@ -110,6 +111,7 @@ export function Topbar({ user, onOpenMobileMenu }: TopbarProps) {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
+            suppressHydrationWarning
             className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 transition-colors hover:bg-slate-50 cursor-pointer"
           >
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-700 text-[11px] font-semibold text-white">
@@ -157,6 +159,7 @@ export function Topbar({ user, onOpenMobileMenu }: TopbarProps) {
                   role="menuitem"
                   disabled={signingOut}
                   onClick={handleSignOut}
+                  suppressHydrationWarning
                   className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm text-rose-700 hover:bg-rose-50 disabled:opacity-50 cursor-pointer"
                 >
                   <LogOut className="h-4 w-4 text-rose-600" aria-hidden="true" />
