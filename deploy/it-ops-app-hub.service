@@ -1,0 +1,28 @@
+[Unit]
+Description=IT Ops & App Hub (Next.js Standalone)
+After=network.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=itops
+Group=itops
+WorkingDirectory=/opt/it-ops-app-hub
+EnvironmentFile=/opt/it-ops-app-hub/.env
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/bin/node /opt/it-ops-app-hub/server.js
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=20
+
+# Basic process hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
