@@ -337,7 +337,7 @@ export function ActivityFormModal({
           <div>
             <label
               htmlFor="act-date"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold text-slate-900"
             >
               Activity Date (WIB)
             </label>
@@ -354,7 +354,7 @@ export function ActivityFormModal({
           <div>
             <label
               htmlFor="act-category"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold text-slate-900"
             >
               Category
             </label>
@@ -376,7 +376,7 @@ export function ActivityFormModal({
           <div>
             <label
               htmlFor="act-progress"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold text-slate-900"
             >
               Progress (0–100%)
             </label>
@@ -412,7 +412,7 @@ export function ActivityFormModal({
           <div>
             <label
               htmlFor="act-app"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold text-slate-900"
             >
               Application
             </label>
@@ -435,10 +435,10 @@ export function ActivityFormModal({
           <div>
             <label
               htmlFor="act-ticket"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold text-slate-800"
             >
               Ticket Ref{" "}
-              <span className="font-normal text-slate-400">(optional)</span>
+              <span className="font-normal text-slate-500">(optional)</span>
             </label>
             <input
               id="act-ticket"
@@ -463,7 +463,7 @@ export function ActivityFormModal({
           <div className="flex items-center justify-between">
             <label
               htmlFor="act-description"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold text-slate-900"
             >
               Keterangan / Details
             </label>
@@ -488,13 +488,14 @@ export function ActivityFormModal({
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
           <div>
             <label
               htmlFor="act-key-update"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold text-slate-800"
             >
-              Key Update <span className="font-normal text-slate-400">(optional)</span>
+              Key Update{" "}
+              <span className="font-normal text-slate-500">(optional)</span>
             </label>
             <textarea
               id="act-key-update"
@@ -510,10 +511,10 @@ export function ActivityFormModal({
           <div>
             <label
               htmlFor="act-next-plan"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold text-slate-800"
             >
               Next Week Plan{" "}
-              <span className="font-normal text-slate-400">(optional)</span>
+              <span className="font-normal text-slate-500">(optional)</span>
             </label>
             <textarea
               id="act-next-plan"
@@ -531,10 +532,10 @@ export function ActivityFormModal({
           <div>
             <label
               htmlFor="act-resubmission-note"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold text-slate-800"
             >
               What did you revise?{" "}
-              <span className="font-normal text-slate-400">(optional)</span>
+              <span className="font-normal text-slate-500">(optional)</span>
             </label>
             <input
               id="act-resubmission-note"

@@ -28,7 +28,7 @@ export function MultiPicSelect({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-slate-800">
+        <span className="font-semibold text-slate-900">
           PICs (select one or more team members)
         </span>
         <span className="text-slate-500 tabular-nums">
