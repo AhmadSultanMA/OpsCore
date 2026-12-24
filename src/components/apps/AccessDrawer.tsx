@@ -63,12 +63,13 @@ export function AccessDrawer({
 
   useEffect(() => {
     if (!open) return;
-    setSme1Id(currentSme1Id ?? "");
-    setSme2Id(currentSme2Id ?? "");
-    setEditorIds(currentEditorUserIds);
+    const activeIds = new Set(squadMembers.map((m) => m.id));
+    setSme1Id(currentSme1Id && activeIds.has(currentSme1Id) ? currentSme1Id : "");
+    setSme2Id(currentSme2Id && activeIds.has(currentSme2Id) ? currentSme2Id : "");
+    setEditorIds(currentEditorUserIds.filter((id) => activeIds.has(id)));
     setError(null);
     setConfirmArchive(false);
-  }, [open, currentSme1Id, currentSme2Id, currentEditorUserIds]);
+  }, [open, currentSme1Id, currentSme2Id, currentEditorUserIds, squadMembers]);
 
   useEffect(() => {
     if (!open) return;

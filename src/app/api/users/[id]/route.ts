@@ -187,6 +187,38 @@ export async function PATCH(
           where: { id: nextSquadId },
           data: { teamLeadId: saved.id },
         });
+        await tx.application.updateMany({
+          where: { squadId: nextSquadId },
+          data: { ownerTeamLeadId: saved.id },
+        });
+      }
+
+      // Clean up delegated SME / AppEditor slots when deactivated or moved out of a squad
+      if (!nextIsActive) {
+        await tx.appEditor.deleteMany({ where: { userId: saved.id } });
+        await tx.application.updateMany({
+          where: { sme1Id: saved.id },
+          data: { sme1Id: null },
+        });
+        await tx.application.updateMany({
+          where: { sme2Id: saved.id },
+          data: { sme2Id: null },
+        });
+      } else if (target.squadId && target.squadId !== nextSquadId) {
+        await tx.appEditor.deleteMany({
+          where: {
+            userId: saved.id,
+            application: { squadId: target.squadId },
+          },
+        });
+        await tx.application.updateMany({
+          where: { squadId: target.squadId, sme1Id: saved.id },
+          data: { sme1Id: null },
+        });
+        await tx.application.updateMany({
+          where: { squadId: target.squadId, sme2Id: saved.id },
+          data: { sme2Id: null },
+        });
       }
 
       let revokedSessions = 0;

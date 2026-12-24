@@ -183,6 +183,10 @@ export async function POST(req: Request) {
           where: { id: effectiveSquadId },
           data: { teamLeadId: newUser.id },
         });
+        await tx.application.updateMany({
+          where: { squadId: effectiveSquadId },
+          data: { ownerTeamLeadId: newUser.id },
+        });
       }
 
       await writeAuditLog(

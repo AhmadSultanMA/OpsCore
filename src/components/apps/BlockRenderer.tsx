@@ -112,6 +112,22 @@ export function SafeMarkdown({ content }: { content: string }) {
               </a>
             );
           },
+          img: ({ src, alt }) => {
+            if (typeof src !== "string" || !isSafeHttpUrl(src)) {
+              return null;
+            }
+            return (
+              <a
+                href={src}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-teal-700 underline hover:text-teal-800"
+              >
+                <span>{alt || "External image link"}</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            );
+          },
         }}
       >
         {content}
