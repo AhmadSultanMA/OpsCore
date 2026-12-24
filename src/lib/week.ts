@@ -128,7 +128,7 @@ export function getWibWeekInfo(input: Date | string = new Date()): WibWeekInfo {
   const weekKey = `${isoYear}-W${pad2(isoWeek)}`;
   const periodMonth = `${year}-${pad2(month)}`;
   const thursdayMonthName = MONTH_NAMES[thursday.getUTCMonth()];
-  const periodLabel = `${thursdayMonthName} ${isoYear} — Week ${pad2(isoWeek)}`;
+  const periodLabel = `${thursdayMonthName} ${isoYear} - Week ${pad2(isoWeek)}`;
 
   return {
     activityDate,

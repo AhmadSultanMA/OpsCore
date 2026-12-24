@@ -242,7 +242,7 @@ export function AppsDirectory({
             <option value="ALL">All Teams</option>
             {squads.map((sq) => (
               <option key={sq.id} value={sq.id}>
-                {sq.code} — {sq.name}
+                {sq.code} - {sq.name}
               </option>
             ))}
           </select>
@@ -292,10 +292,10 @@ export function AppsDirectory({
           criticalityFilter !== "ALL" ||
           statusFilter !== "ALL" ||
           includeArchived) && (
-          <Button variant="ghost" size="sm" onClick={resetFilters}>
-            Clear filters
-          </Button>
-        )}
+            <Button variant="ghost" size="sm" onClick={resetFilters}>
+              Clear filters
+            </Button>
+          )}
       </div>
 
       {/* Results */}
@@ -314,10 +314,10 @@ export function AppsDirectory({
           }
           action={
             query ||
-            squadFilter !== "ALL" ||
-            criticalityFilter !== "ALL" ||
-            statusFilter !== "ALL" ||
-            includeArchived ? (
+              squadFilter !== "ALL" ||
+              criticalityFilter !== "ALL" ||
+              statusFilter !== "ALL" ||
+              includeArchived ? (
               <Button variant="secondary" size="sm" onClick={resetFilters}>
                 Reset filters
               </Button>

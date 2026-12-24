@@ -22,6 +22,7 @@ const ROUTE_TITLES: Array<{ prefix: string; title: string }> = [
   { prefix: "/highlights", title: "Highlights" },
   { prefix: "/team/members", title: "Team Members" },
   { prefix: "/admin/users", title: "Admin Users" },
+  { prefix: "/audit-logs", title: "Audit Logs" },
 ];
 
 function resolvePageTitle(pathname: string): string {

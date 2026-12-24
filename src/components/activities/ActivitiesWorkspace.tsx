@@ -349,7 +349,7 @@ export function ActivitiesWorkspace({
                         {row.application ? (
                           row.project ? (
                             <span
-                              title={`${row.application.name} — ${row.project.name}`}
+                              title={`${row.application.name} - ${row.project.name}`}
                               className="inline-flex items-center rounded border border-teal-200 bg-teal-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-teal-900"
                             >
                               {row.application.code} · {row.project.code}

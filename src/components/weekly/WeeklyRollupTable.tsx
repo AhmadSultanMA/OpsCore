@@ -132,14 +132,14 @@ function RollupRow({
         ...data.item,
         dailyActivity: data.item.dailyActivity
           ? {
-              ...data.item.dailyActivity,
-              activityDate:
-                typeof data.item.dailyActivity.activityDate === "string"
-                  ? data.item.dailyActivity.activityDate
-                  : new Date(
-                      data.item.dailyActivity.activityDate
-                    ).toISOString(),
-            }
+            ...data.item.dailyActivity,
+            activityDate:
+              typeof data.item.dailyActivity.activityDate === "string"
+                ? data.item.dailyActivity.activityDate
+                : new Date(
+                  data.item.dailyActivity.activityDate
+                ).toISOString(),
+          }
           : null,
       });
       toast({
@@ -162,13 +162,12 @@ function RollupRow({
 
   return (
     <article
-      className={`rounded-xl border p-5 space-y-4 ${
-        isHighlight
+      className={`rounded-xl border p-5 space-y-4 ${isHighlight
           ? "border-amber-300 bg-white"
           : isNewlyAdded && !isApprovedReport
             ? "border-sky-300 bg-sky-50/20"
             : "border-slate-200 bg-white"
-      }`}
+        }`}
     >
       {/* Top source activity header */}
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
@@ -184,7 +183,7 @@ function RollupRow({
               <span
                 title={
                   act?.project
-                    ? `${item.application.name} — ${act.project.name}`
+                    ? `${item.application.name} - ${act.project.name}`
                     : item.application.name
                 }
                 className="rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono text-xs font-semibold text-teal-900"
@@ -332,19 +331,19 @@ function RollupRow({
                 Progress From Last Week
               </p>
               <p className="mt-1 text-slate-600 whitespace-pre-wrap leading-relaxed">
-                {item.progressFromLastWeek || "—"}
+                {item.progressFromLastWeek || "-"}
               </p>
             </div>
             <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
               <p className="font-semibold text-slate-700">Status This Week</p>
               <p className="mt-1 text-slate-800 whitespace-pre-wrap leading-relaxed">
-                {item.statusThisWeek || "—"}
+                {item.statusThisWeek || "-"}
               </p>
             </div>
             <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
               <p className="font-semibold text-slate-700">Next Week Plan</p>
               <p className="mt-1 text-slate-600 whitespace-pre-wrap leading-relaxed">
-                {item.nextWeekPlan || "—"}
+                {item.nextWeekPlan || "-"}
               </p>
             </div>
           </div>

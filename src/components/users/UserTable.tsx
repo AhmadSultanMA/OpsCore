@@ -250,7 +250,7 @@ export function UserTable({
               <option value="NONE">Dept Head (No Team)</option>
               {squads.map((sq) => (
                 <option key={sq.id} value={sq.id}>
-                  {sq.code} — {sq.name}
+                  {sq.code} - {sq.name}
                 </option>
               ))}
             </select>
@@ -286,19 +286,19 @@ export function UserTable({
           squadFilter !== "ALL" ||
           roleFilter !== "ALL" ||
           statusFilter !== "ALL") && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setQuery("");
-              setSquadFilter("ALL");
-              setRoleFilter("ALL");
-              setStatusFilter("ALL");
-            }}
-          >
-            Clear filters
-          </Button>
-        )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setQuery("");
+                setSquadFilter("ALL");
+                setRoleFilter("ALL");
+                setStatusFilter("ALL");
+              }}
+            >
+              Clear filters
+            </Button>
+          )}
       </div>
 
       {/* Table */}
@@ -344,18 +344,16 @@ export function UserTable({
                 return (
                   <tr
                     key={row.id}
-                    className={`transition-colors ${
-                      row.isActive
+                    className={`transition-colors ${row.isActive
                         ? "hover:bg-slate-50/80"
                         : "bg-slate-50/70 text-slate-500"
-                    }`}
+                      }`}
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`font-medium ${
-                            row.isActive ? "text-slate-900" : "text-slate-600"
-                          }`}
+                          className={`font-medium ${row.isActive ? "text-slate-900" : "text-slate-600"
+                            }`}
                         >
                           {row.displayName}
                         </span>

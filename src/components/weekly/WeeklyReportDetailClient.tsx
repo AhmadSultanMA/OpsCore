@@ -86,12 +86,12 @@ function normalizeReport(raw: Record<string, unknown>): WeeklyReportDetailData {
       addedInRound: typeof item.addedInRound === "number" ? item.addedInRound : 1,
       dailyActivity: item.dailyActivity
         ? {
-            ...item.dailyActivity,
-            activityDate:
-              typeof item.dailyActivity.activityDate === "string"
-                ? item.dailyActivity.activityDate
-                : new Date(item.dailyActivity.activityDate).toISOString(),
-          }
+          ...item.dailyActivity,
+          activityDate:
+            typeof item.dailyActivity.activityDate === "string"
+              ? item.dailyActivity.activityDate
+              : new Date(item.dailyActivity.activityDate).toISOString(),
+        }
         : null,
     })),
   };
@@ -367,7 +367,7 @@ export function WeeklyReportDetailClient({
             </div>
 
             <h2 className="text-xl font-semibold text-slate-900 tracking-tight">
-              {report.periodLabel} — {report.squad.name}
+              {report.periodLabel} - {report.squad.name}
             </h2>
 
             <p className="text-xs text-slate-500 tabular-nums">
@@ -581,22 +581,20 @@ export function WeeklyReportDetailClient({
               <button
                 type="button"
                 onClick={() => setShowOnlyNew(false)}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                  !showOnlyNew
+                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${!showOnlyNew
                     ? "bg-slate-900 text-white"
                     : "text-slate-600 hover:text-slate-900"
-                }`}
+                  }`}
               >
                 All Items ({report.items.length})
               </button>
               <button
                 type="button"
                 onClick={() => setShowOnlyNew(true)}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                  showOnlyNew
+                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${showOnlyNew
                     ? "bg-sky-700 text-white"
                     : "text-sky-800 hover:text-sky-950"
-                }`}
+                  }`}
               >
                 Newly Added (+{newItemsCount})
               </button>

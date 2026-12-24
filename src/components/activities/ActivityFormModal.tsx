@@ -175,38 +175,38 @@ export function ActivityFormModal({
 
       const payload = isEdit
         ? {
-            version: activity!.version,
-            applicationId: applicationId || null,
-            projectId: applicationId ? projectId || null : null,
-            activityDate,
-            category,
-            title: title.trim(),
-            description: description.trim(),
-            ticketRef: ticketRef.trim() || null,
-            keyUpdate: keyUpdate.trim() || null,
-            nextWeekPlan: nextWeekPlan.trim() || null,
-            progressPct: pctInt,
-            picIds,
-            ...(mode === "RESUBMIT" ? { resubmit: true } : {}),
-            ...(isRevisionRequested || activity?.status === "APPROVED"
-              ? { resubmissionNote: resubmissionNote.trim() || null }
-              : {}),
-          }
+          version: activity!.version,
+          applicationId: applicationId || null,
+          projectId: applicationId ? projectId || null : null,
+          activityDate,
+          category,
+          title: title.trim(),
+          description: description.trim(),
+          ticketRef: ticketRef.trim() || null,
+          keyUpdate: keyUpdate.trim() || null,
+          nextWeekPlan: nextWeekPlan.trim() || null,
+          progressPct: pctInt,
+          picIds,
+          ...(mode === "RESUBMIT" ? { resubmit: true } : {}),
+          ...(isRevisionRequested || activity?.status === "APPROVED"
+            ? { resubmissionNote: resubmissionNote.trim() || null }
+            : {}),
+        }
         : {
-            ...(isAdmin ? { squadId } : {}),
-            applicationId: applicationId || null,
-            projectId: applicationId ? projectId || null : null,
-            activityDate,
-            category,
-            title: title.trim(),
-            description: description.trim(),
-            ticketRef: ticketRef.trim() || null,
-            keyUpdate: keyUpdate.trim() || null,
-            nextWeekPlan: nextWeekPlan.trim() || null,
-            progressPct: pctInt,
-            picIds,
-            status: mode === "SUBMITTED" ? "SUBMITTED" : "DRAFT",
-          };
+          ...(isAdmin ? { squadId } : {}),
+          applicationId: applicationId || null,
+          projectId: applicationId ? projectId || null : null,
+          activityDate,
+          category,
+          title: title.trim(),
+          description: description.trim(),
+          ticketRef: ticketRef.trim() || null,
+          keyUpdate: keyUpdate.trim() || null,
+          nextWeekPlan: nextWeekPlan.trim() || null,
+          progressPct: pctInt,
+          picIds,
+          status: mode === "SUBMITTED" ? "SUBMITTED" : "DRAFT",
+        };
 
       const res = await fetch(endpoint, {
         method,
@@ -324,7 +324,7 @@ export function ActivityFormModal({
             >
               {squads.map((sq) => (
                 <option key={sq.id} value={sq.id}>
-                  {sq.code} — {sq.name}
+                  {sq.code} - {sq.name}
                 </option>
               ))}
             </select>
@@ -446,7 +446,7 @@ export function ActivityFormModal({
               <option value="">Team-wide / General</option>
               {scopedApps.map((app) => (
                 <option key={app.id} value={app.id}>
-                  {app.code} — {app.name}
+                  {app.code} - {app.name}
                 </option>
               ))}
             </select>
@@ -470,7 +470,7 @@ export function ActivityFormModal({
               <option value="">General / Non-Project</option>
               {scopedProjects.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.code} — {p.name}
+                  {p.code} - {p.name}
                 </option>
               ))}
             </select>

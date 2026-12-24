@@ -266,7 +266,7 @@ export function AccessDrawer({
                 <option value="">Unassigned</option>
                 {squadMembers.map((m) => (
                   <option key={m.id} value={m.id} disabled={m.id === sme2Id}>
-                    {m.displayName} (@{m.username}) — {m.role.replace("_", " ")}
+                    {m.displayName} (@{m.username}) - {m.role.replace("_", " ")}
                   </option>
                 ))}
               </select>
@@ -289,7 +289,7 @@ export function AccessDrawer({
                 <option value="">Unassigned</option>
                 {squadMembers.map((m) => (
                   <option key={m.id} value={m.id} disabled={m.id === sme1Id}>
-                    {m.displayName} (@{m.username}) — {m.role.replace("_", " ")}
+                    {m.displayName} (@{m.username}) - {m.role.replace("_", " ")}
                   </option>
                 ))}
               </select>

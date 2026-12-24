@@ -74,7 +74,7 @@ export function ResetPasswordModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={user ? `Reset Password — ${user.displayName}` : "Reset Password"}
+      title={user ? `Reset Password - ${user.displayName}` : "Reset Password"}
       description={
         user
           ? `Set a new temporary password for @${user.username}. All active sessions will be signed out immediately.`

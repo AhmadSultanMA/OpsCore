@@ -101,7 +101,7 @@ function normalizeProject(raw: Record<string, unknown>): AppProjectRecord {
       typeof p.activityCount === "number"
         ? p.activityCount
         : typeof (raw._count as { activities?: number } | undefined)?.activities ===
-            "number"
+          "number"
           ? (raw._count as { activities: number }).activities
           : 0,
   };
@@ -333,7 +333,7 @@ export function AppProjectsTab({
         toast({
           variant: "success",
           title: "Project created",
-          description: `${saved.code} — ${saved.name}`,
+          description: `${saved.code} - ${saved.name}`,
         });
       } else {
         onProjectsChange(
@@ -402,11 +402,10 @@ export function AppProjectsTab({
                 key={chip.key}
                 type="button"
                 onClick={() => setStatusBucket(chip.key)}
-                className={`inline-flex h-8 items-center rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer tabular-nums ${
-                  active
+                className={`inline-flex h-8 items-center rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer tabular-nums ${active
                     ? "border-teal-700 bg-teal-700 text-white"
                     : "border-slate-200 bg-white text-slate-700 hover:border-teal-500 hover:text-teal-900"
-                }`}
+                  }`}
               >
                 {chip.label}
               </button>
@@ -468,11 +467,10 @@ export function AppProjectsTab({
                 key={proj.id}
                 type="button"
                 onClick={() => openProjectDrawer(proj)}
-                className={`text-left rounded-xl border p-4 transition-colors cursor-pointer space-y-2.5 ${
-                  proj.archivedAt
+                className={`text-left rounded-xl border p-4 transition-colors cursor-pointer space-y-2.5 ${proj.archivedAt
                     ? "border-slate-200 bg-slate-50/70 hover:border-slate-300"
                     : "border-slate-200 bg-white hover:border-teal-500"
-                }`}
+                  }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -668,7 +666,7 @@ export function AppProjectsTab({
                     <option value="">Unassigned</option>
                     {squadMembers.map((m) => (
                       <option key={m.id} value={m.id}>
-                        {m.displayName} (@{m.username}) —{" "}
+                        {m.displayName} (@{m.username}) -{" "}
                         {m.role === "TEAM_LEAD" ? "TL" : "Officer"}
                       </option>
                     ))}

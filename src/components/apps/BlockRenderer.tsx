@@ -187,7 +187,7 @@ export function BlockRenderer({ block }: { block: DossierBlock }) {
                             {item.env}
                           </Badge>
                         ) : (
-                          <span className="text-xs text-slate-400">—</span>
+                          <span className="text-xs text-slate-400">-</span>
                         )}
                       </td>
                     </tr>
@@ -278,10 +278,10 @@ export function BlockRenderer({ block }: { block: DossierBlock }) {
                       </td>
                       <td className="py-2 pr-4 text-slate-700">{item.role}</td>
                       <td className="py-2 pr-4 text-slate-600">
-                        {item.unitOrVendor || "—"}
+                        {item.unitOrVendor || "-"}
                       </td>
                       <td className="py-2 font-mono text-xs text-slate-700">
-                        {item.contact || "—"}
+                        {item.contact || "-"}
                       </td>
                     </tr>
                   ))}

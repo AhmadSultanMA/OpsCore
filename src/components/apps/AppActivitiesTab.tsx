@@ -69,7 +69,7 @@ export function AppActivitiesTab({
             <option value="GENERAL">General / BAU (Non-Project)</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.code} — {p.name}
+                {p.code} - {p.name}
               </option>
             ))}
           </select>

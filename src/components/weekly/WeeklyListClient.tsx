@@ -190,7 +190,7 @@ export function WeeklyListClient({
             <option value="ALL">All Teams</option>
             {squads.map((sq) => (
               <option key={sq.id} value={sq.id}>
-                {sq.code} — {sq.name}
+                {sq.code} - {sq.name}
               </option>
             ))}
           </select>
@@ -212,11 +212,10 @@ export function WeeklyListClient({
         <button
           type="button"
           onClick={() => setUpdatedOnly((prev) => !prev)}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${
-            updatedOnly
+          className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${updatedOnly
               ? "border-sky-700 bg-sky-700 text-white"
               : "border-slate-300 bg-white text-slate-700 hover:border-sky-600 hover:text-sky-900"
-          }`}
+            }`}
         >
           <span>Updated / Resubmitted ({updatedCount})</span>
         </button>
@@ -272,7 +271,7 @@ export function WeeklyListClient({
                 </div>
 
                 <h3 className="text-base font-semibold text-slate-900 group-hover:text-teal-800 transition-colors">
-                  {rep.periodLabel} — {rep.squad.name}
+                  {rep.periodLabel} - {rep.squad.name}
                 </h3>
 
                 {rep.submissionCount > 1 && rep.updateNote && (

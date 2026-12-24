@@ -196,7 +196,7 @@ export function CreateAppModal({
                   <span className="text-xs font-medium text-slate-600">
                     {selectedSquad.unitCode}
                   </span>
-                  <span className="text-slate-700">— {selectedSquad.name}</span>
+                  <span className="text-slate-700">- {selectedSquad.name}</span>
                 </>
               ) : (
                 <span className="text-slate-500">No active team assigned</span>
@@ -212,7 +212,7 @@ export function CreateAppModal({
             >
               {squads.map((sq) => (
                 <option key={sq.id} value={sq.id}>
-                  {sq.code} ({sq.unitCode}) — {sq.name}
+                  {sq.code} ({sq.unitCode}) - {sq.name}
                 </option>
               ))}
             </select>
@@ -220,11 +220,10 @@ export function CreateAppModal({
 
           {selectedSquad && (
             <div
-              className={`mt-2 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
-                hasActiveTeamLead
+              className={`mt-2 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${hasActiveTeamLead
                   ? "border-teal-200 bg-teal-50 text-teal-900"
                   : "border-amber-300 bg-amber-50 text-amber-950"
-              }`}
+                }`}
             >
               {hasActiveTeamLead ? (
                 <>

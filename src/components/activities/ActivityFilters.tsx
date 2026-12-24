@@ -100,7 +100,7 @@ export function ActivityFilters({
             <option value="ALL">All Teams</option>
             {squads.map((sq) => (
               <option key={sq.id} value={sq.id}>
-                {sq.code} — {sq.name}
+                {sq.code} - {sq.name}
               </option>
             ))}
           </select>
@@ -116,7 +116,7 @@ export function ActivityFilters({
           <option value="GENERAL">Team-wide / General</option>
           {visibleApps.map((app) => (
             <option key={app.id} value={app.id}>
-              {app.code} — {app.name}
+              {app.code} - {app.name}
             </option>
           ))}
         </select>

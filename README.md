@@ -53,14 +53,14 @@ Passwords are **not** hardcoded in source code. When `npx prisma db seed` runs:
 | Username | Display Name | Role | Squad | Department Unit |
 | :--- | :--- | :--- | :--- | :--- |
 | `suhendra` | Pak Suhendra | `ADMIN` | All Squads | Department Head |
-| `yan` | Yan Achsri | `TEAM_LEAD` | `SQ-YAN` | `EIAS` — Enterprise & Internal Application System |
-| `irza` | Irza | `OFFICER` | `SQ-YAN` | `EIAS` — Enterprise & Internal Application System |
-| `fajar` | Fajar | `TEAM_LEAD` | `SQ-FAJAR` | `BCOS` — Branch & Central Operations System |
-| `diki` | Diki | `OFFICER` | `SQ-FAJAR` | `BCOS` — Branch & Central Operations System |
-| `tato` | Tato | `TEAM_LEAD` | `SQ-TATO` | `BCOS` — Branch & Central Operations System |
-| `nisa` | Nisa | `OFFICER` | `SQ-TATO` | `BCOS` — Branch & Central Operations System |
-| `faiq` | Faiq | `TEAM_LEAD` | `SQ-FAIQ` | `RAS` — Robotic Automation System |
-| `andhini` | Andhini | `OFFICER` | `SQ-FAIQ` | `RAS` — Robotic Automation System |
+| `yan` | Yan Achsri | `TEAM_LEAD` | `SQ-YAN` | `EIAS` - Enterprise & Internal Application System |
+| `irza` | Irza | `OFFICER` | `SQ-YAN` | `EIAS` - Enterprise & Internal Application System |
+| `fajar` | Fajar | `TEAM_LEAD` | `SQ-FAJAR` | `BCOS` - Branch & Central Operations System |
+| `diki` | Diki | `OFFICER` | `SQ-FAJAR` | `BCOS` - Branch & Central Operations System |
+| `tato` | Tato | `TEAM_LEAD` | `SQ-TATO` | `BCOS` - Branch & Central Operations System |
+| `nisa` | Nisa | `OFFICER` | `SQ-TATO` | `BCOS` - Branch & Central Operations System |
+| `faiq` | Faiq | `TEAM_LEAD` | `SQ-FAIQ` | `RAS` - Robotic Automation System |
+| `andhini` | Andhini | `OFFICER` | `SQ-FAIQ` | `RAS` - Robotic Automation System |
 
 ---
 

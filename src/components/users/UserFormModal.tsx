@@ -101,20 +101,20 @@ export function UserFormModal({
 
       const body = isEdit
         ? {
-            displayName: displayName.trim(),
-            email: email.trim() ? email.trim() : null,
-            ...(mode === "admin"
-              ? { role: effectiveRole, squadId: effectiveSquadId }
-              : {}),
-          }
+          displayName: displayName.trim(),
+          email: email.trim() ? email.trim() : null,
+          ...(mode === "admin"
+            ? { role: effectiveRole, squadId: effectiveSquadId }
+            : {}),
+        }
         : {
-            username: username.trim().toLowerCase(),
-            displayName: displayName.trim(),
-            email: email.trim() ? email.trim() : null,
-            password,
-            role: effectiveRole,
-            squadId: effectiveSquadId,
-          };
+          username: username.trim().toLowerCase(),
+          displayName: displayName.trim(),
+          email: email.trim() ? email.trim() : null,
+          password,
+          role: effectiveRole,
+          squadId: effectiveSquadId,
+        };
 
       const res = await fetch(endpoint, {
         method,
@@ -273,7 +273,7 @@ export function UserFormModal({
                 ) : (
                   squads.map((sq) => (
                     <option key={sq.id} value={sq.id}>
-                      {sq.code} — {sq.name}
+                      {sq.code} - {sq.name}
                     </option>
                   ))
                 )}
@@ -286,7 +286,7 @@ export function UserFormModal({
             {" · "}
             Team:{" "}
             <strong className="font-semibold text-slate-900">
-              {ownSquad ? `${ownSquad.code} — ${ownSquad.name}` : "Your Team"}
+              {ownSquad ? `${ownSquad.code} - ${ownSquad.name}` : "Your Team"}
             </strong>
           </div>
         )}

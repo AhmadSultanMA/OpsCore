@@ -31,7 +31,7 @@ export default async function DashboardPage() {
   const { user } = session;
   const currentWibWeek = getWibWeekInfo(new Date());
 
-  // 1. ADMIN (Department Head — Pak Suhendra): 4-Squad Operational Overview
+  // 1. ADMIN (Department Head - Pak Suhendra): 4-Squad Operational Overview
   if (user.role === "ADMIN") {
     const [
       squads,
@@ -366,8 +366,8 @@ export default async function DashboardPage() {
                   const newCount =
                     rep.submissionCount > 1
                       ? rep.items.filter(
-                          (i) => i.addedInRound === rep.submissionCount
-                        ).length
+                        (i) => i.addedInRound === rep.submissionCount
+                      ).length
                       : 0;
 
                   return (

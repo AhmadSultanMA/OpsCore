@@ -108,7 +108,7 @@ export function HighlightsFeedClient({
             <option value="ALL">All Teams</option>
             {squads.map((sq) => (
               <option key={sq.id} value={sq.id}>
-                {sq.code} — {sq.name}
+                {sq.code} - {sq.name}
               </option>
             ))}
           </select>
@@ -215,13 +215,13 @@ export function HighlightsFeedClient({
                     Status This Week
                   </p>
                   <p className="mt-1 text-slate-700 whitespace-pre-wrap">
-                    {item.statusThisWeek || "—"}
+                    {item.statusThisWeek || "-"}
                   </p>
                 </div>
                 <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
                   <p className="font-semibold text-slate-700">Next Week Plan</p>
                   <p className="mt-1 text-slate-600 whitespace-pre-wrap">
-                    {item.nextWeekPlan || "—"}
+                    {item.nextWeekPlan || "-"}
                   </p>
                 </div>
               </div>

@@ -11,6 +11,7 @@ import {
   FileBarChart2,
   Flame,
   LayoutDashboard,
+  ScrollText,
   ShieldCheck,
   Users,
   X,
@@ -42,6 +43,7 @@ function getNavItemsForRole(role: Role): NavItem[] {
       { href: "/weekly", label: "Weekly Reports", icon: FileBarChart2 },
       { href: "/highlights", label: "Highlights", icon: Flame },
       { href: "/admin/users", label: "Admin Users", icon: Users },
+      { href: "/audit-logs", label: "Audit Logs", icon: ScrollText },
     ];
   }
 
@@ -155,16 +157,14 @@ export function Sidebar({
               onClick={isMobile ? onCloseMobile : undefined}
               title={isCompact ? item.label : undefined}
               aria-current={isActive ? "page" : undefined}
-              className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150 ${
-                isActive
+              className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150 ${isActive
                   ? "bg-teal-50 text-teal-900 ring-1 ring-inset ring-teal-200"
                   : "text-slate-700 hover:bg-slate-200/60 hover:text-slate-950"
-              } ${isCompact ? "justify-center" : ""}`}
+                } ${isCompact ? "justify-center" : ""}`}
             >
               <Icon
-                className={`h-4 w-4 shrink-0 ${
-                  isActive ? "text-teal-700" : "text-slate-500"
-                }`}
+                className={`h-4 w-4 shrink-0 ${isActive ? "text-teal-700" : "text-slate-500"
+                  }`}
                 aria-hidden="true"
               />
               {!isCompact && (
@@ -186,7 +186,7 @@ export function Sidebar({
         {isCompact ? (
           <div
             className="flex flex-col items-center gap-1"
-            title={`${user.displayName} (${roleMeta.label}) — ${squadLabel}`}
+            title={`${user.displayName} (${roleMeta.label}) - ${squadLabel}`}
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-xs font-semibold text-white">
               {user.displayName.slice(0, 2).toUpperCase()}
@@ -218,9 +218,8 @@ export function Sidebar({
     <>
       {/* Desktop collapsible sidebar */}
       <aside
-        className={`hidden lg:flex lg:flex-col lg:shrink-0 transition-[width] duration-150 ${
-          collapsed ? "lg:w-[72px]" : "lg:w-64"
-        }`}
+        className={`hidden lg:flex lg:flex-col lg:shrink-0 transition-[width] duration-150 ${collapsed ? "lg:w-[72px]" : "lg:w-64"
+          }`}
       >
         <div className="sticky top-0 h-screen w-full">
           {renderContent(collapsed, false)}

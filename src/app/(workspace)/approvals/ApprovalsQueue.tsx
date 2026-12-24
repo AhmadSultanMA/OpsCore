@@ -236,7 +236,7 @@ export function ApprovalsQueue({
             <option value="ALL">All Teams ({items.length})</option>
             {squads.map((sq) => (
               <option key={sq.id} value={sq.id}>
-                {sq.code} — {sq.name}
+                {sq.code} - {sq.name}
               </option>
             ))}
           </select>
@@ -255,11 +255,10 @@ export function ApprovalsQueue({
               role="tab"
               aria-selected={activeTab === "team"}
               onClick={() => setActiveTab("team")}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                activeTab === "team"
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${activeTab === "team"
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
-              }`}
+                }`}
             >
               <span>Team Submissions</span>
               <Badge
@@ -275,11 +274,10 @@ export function ApprovalsQueue({
               role="tab"
               aria-selected={activeTab === "mine"}
               onClick={() => setActiveTab("mine")}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                activeTab === "mine"
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${activeTab === "mine"
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
-              }`}
+                }`}
             >
               <span>My Submitted Logs</span>
               <Badge
@@ -295,11 +293,10 @@ export function ApprovalsQueue({
             type="button"
             aria-pressed={onlyRevised}
             onClick={() => setOnlyRevised((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-              onlyRevised
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${onlyRevised
                 ? "border-teal-700 bg-teal-50 text-teal-900"
                 : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
+              }`}
           >
             <History className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Needs Re-approval</span>
@@ -424,7 +421,7 @@ export function ApprovalsQueue({
                           Previous feedback requested
                         </p>
                         <p className="mt-0.5 text-slate-600">
-                          {item.lastRevisionComment || "—"}
+                          {item.lastRevisionComment || "-"}
                         </p>
                       </div>
                       <div>
