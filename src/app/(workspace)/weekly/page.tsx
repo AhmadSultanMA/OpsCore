@@ -1,0 +1,70 @@
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { getWibWeekInfo } from "@/lib/week";
+import { WEEKLY_REPORT_LIST_SELECT } from "@/lib/weekly-sync";
+import {
+  WeeklyListClient,
+  type WeeklyReportSummary,
+} from "@/components/weekly/WeeklyListClient";
+
+export default async function WeeklyReportsPage() {
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const { user } = session;
+  const isAdmin = user.role === "ADMIN";
+  const currentWibWeekKey = getWibWeekInfo(new Date()).weekKey;
+
+  const [rows, squads] = await Promise.all([
+    !isAdmin && !user.squadId
+      ? Promise.resolve([])
+      : db.weeklyReport.findMany({
+          where: isAdmin ? undefined : { squadId: user.squadId! },
+          orderBy: [{ weekStartDate: "desc" }, { updatedAt: "desc" }],
+          select: WEEKLY_REPORT_LIST_SELECT,
+        }),
+    isAdmin
+      ? db.squad.findMany({
+          where: { isActive: true },
+          orderBy: { code: "asc" },
+          select: { id: true, code: true, name: true },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  const initialReports: WeeklyReportSummary[] = rows.map((r) => ({
+    id: r.id,
+    squadId: r.squadId,
+    weekKey: r.weekKey,
+    periodLabel: r.periodLabel,
+    status: r.status,
+    executiveSummary: r.executiveSummary,
+    itemCount: r.items.length,
+    highlightCount: r.items.filter((i) => i.isHighlight).length,
+    updatedAt: r.updatedAt.toISOString(),
+    squad: {
+      id: r.squad.id,
+      code: r.squad.code,
+      name: r.squad.name,
+    },
+    submittedBy: r.submittedBy,
+    reviewedBy: r.reviewedBy,
+  }));
+
+  const scopeLabel = isAdmin
+    ? "All Squads"
+    : user.squad
+      ? `${user.squad.code} · ${user.squad.name}`
+      : "Unassigned Squad";
+
+  return (
+    <WeeklyListClient
+      userRole={user.role}
+      scopeLabel={scopeLabel}
+      currentWibWeekKey={currentWibWeekKey}
+      initialReports={initialReports}
+      squads={squads}
+    />
+  );
+}
