@@ -150,6 +150,7 @@ export async function PATCH(
         status: true,
         createdById: true,
         version: true,
+        pics: { select: { userId: true } },
       },
     });
 
@@ -204,19 +205,25 @@ export async function PATCH(
       : undefined;
 
     if (uniquePicIds) {
-      const validPics = await db.user.findMany({
-        where: {
-          id: { in: uniquePicIds },
-          squadId: existing.squadId,
-          isActive: true,
-        },
-        select: { id: true },
-      });
-      if (validPics.length !== uniquePicIds.length) {
-        return NextResponse.json(
-          { error: "All selected PICs must be active members of the squad" },
-          { status: 400 }
-        );
+      const existingPicIdSet = new Set(existing.pics.map((p) => p.userId));
+      const newlyAddedPicIds = uniquePicIds.filter(
+        (uid) => !existingPicIdSet.has(uid)
+      );
+      if (newlyAddedPicIds.length > 0) {
+        const validPics = await db.user.findMany({
+          where: {
+            id: { in: newlyAddedPicIds },
+            squadId: existing.squadId,
+            isActive: true,
+          },
+          select: { id: true },
+        });
+        if (validPics.length !== newlyAddedPicIds.length) {
+          return NextResponse.json(
+            { error: "All selected PICs must be active members of the squad" },
+            { status: 400 }
+          );
+        }
       }
     }
 

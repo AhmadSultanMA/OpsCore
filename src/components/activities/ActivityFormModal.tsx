@@ -80,7 +80,13 @@ export function ActivityFormModal({
       setKeyUpdate(activity.keyUpdate ?? "");
       setNextWeekPlan(activity.nextWeekPlan ?? "");
       setProgressPct(activity.progressPct);
-      setPicIds(activity.pics.map((p) => p.userId));
+      const activeSquadIds = new Set(
+        members.filter((m) => m.squadId === activity.squadId).map((m) => m.id)
+      );
+      const filteredPics = activity.pics
+        .map((p) => p.userId)
+        .filter((uid) => activeSquadIds.size === 0 || activeSquadIds.has(uid));
+      setPicIds(filteredPics);
     } else {
       const initialSquad = isAdmin ? squads[0]?.id ?? "" : userSquadId ?? "";
       setSquadId(initialSquad);
@@ -95,7 +101,7 @@ export function ActivityFormModal({
       setProgressPct(50);
       setPicIds(isAdmin ? [] : [currentUserId]);
     }
-  }, [open, activity, isAdmin, squads, userSquadId, currentUserId]);
+  }, [open, activity, isAdmin, squads, userSquadId, currentUserId, members]);
 
   const scopedApps = useMemo(
     () => apps.filter((a) => a.squadId === squadId),
