@@ -163,7 +163,7 @@ async function main() {
   const squadDefs = [
     {
       code: "TEAM-YAN",
-      name: "Team Yan — Treasury & Core Enterprise",
+      name: "Team Yan — Enterprise & Internal Application System",
       unitCode: "EIAS",
       tl: { username: "yan", displayName: "Yan Achsri", email: "yan.demo@example.com" },
       officer: { username: "irza", displayName: "Irza", email: "irza.demo@example.com" },
