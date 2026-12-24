@@ -17,10 +17,23 @@ function unwrapUser(actor: ActiveSession | SessionUser): SessionUser {
   return "user" in actor ? actor.user : actor;
 }
 
-export async function requireSession(req?: Request): Promise<ActiveSession> {
+export interface RequireSessionOptions {
+  allowMustChangePassword?: boolean;
+}
+
+export async function requireSession(
+  req?: Request,
+  options?: RequireSessionOptions
+): Promise<ActiveSession> {
   const session = await getSession(req);
   if (!session) {
     throw new AuthError("Authentication required", 401);
+  }
+  if (session.user.mustChangePassword && !options?.allowMustChangePassword) {
+    throw new AuthError(
+      "Password change required before accessing workspace resources",
+      403
+    );
   }
   return session;
 }
@@ -85,8 +98,8 @@ export function canManageApplicationAccess(
   if (user.role === "ADMIN") return true;
   if (
     user.role === "TEAM_LEAD" &&
-    user.squadId === app.squadId &&
-    (app.ownerTeamLeadId === user.id || user.squadId === app.squadId)
+    Boolean(user.squadId) &&
+    user.squadId === app.squadId
   ) {
     return true;
   }

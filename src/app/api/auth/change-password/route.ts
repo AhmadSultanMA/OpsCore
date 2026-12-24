@@ -7,7 +7,9 @@ import { changePasswordSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
   try {
-    const session = await requireSession(req);
+    const session = await requireSession(req, {
+      allowMustChangePassword: true,
+    });
 
     let rawBody: unknown;
     try {

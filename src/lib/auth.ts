@@ -116,9 +116,13 @@ export async function createSession(userId: string): Promise<{
   sessionId: string;
   expiresAt: Date;
 }> {
+  const now = new Date();
+  // Best-effort cleanup of expired sessions so stale rows do not accumulate
+  await db.session.deleteMany({ where: { expiresAt: { lte: now } } }).catch(() => {});
+
   const rawToken = generateRawSessionToken();
   const tokenHash = hashSessionToken(rawToken);
-  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+  const expiresAt = new Date(now.getTime() + SESSION_TTL_MS);
 
   const session = await db.session.create({
     data: {
