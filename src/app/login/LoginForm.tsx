@@ -106,9 +106,8 @@ export function LoginForm() {
     <form
       key={shakeKey > 0 ? `shake-${shakeKey}` : "idle"}
       onSubmit={handleSubmit}
-      className={`space-y-4 ${
-        shakeKey > 0 ? "animate-form-shake motion-reduce:animate-none" : ""
-      }`}
+      className={`space-y-4 ${shakeKey > 0 ? "animate-form-shake motion-reduce:animate-none" : ""
+        }`}
       noValidate
     >
       {error && (
@@ -223,11 +222,10 @@ export function LoginForm() {
         type="submit"
         disabled={locked}
         suppressHydrationWarning
-        className={`group relative flex h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-lg px-4 text-sm font-semibold text-white transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A39D] focus-visible:ring-offset-2 motion-reduce:transition-none cursor-pointer disabled:cursor-not-allowed ${
-          succeeded
+        className={`group relative flex h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-lg px-4 text-sm font-semibold text-white transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A39D] focus-visible:ring-offset-2 motion-reduce:transition-none cursor-pointer disabled:cursor-not-allowed ${succeeded
             ? "bg-[#006E6A]"
             : "bg-[#00A39D] shadow-xs hover:-translate-y-[1px] hover:bg-[#008984] hover:shadow-md active:translate-y-0 active:scale-[0.99] active:bg-[#006E6A] disabled:opacity-70"
-        }`}
+          }`}
       >
         {!locked && (
           <span
@@ -238,7 +236,7 @@ export function LoginForm() {
         {succeeded ? (
           <>
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            <span>Berhasil masuk — mengalihkan...</span>
+            <span>Berhasil masuk - mengalihkan...</span>
           </>
         ) : submitting ? (
           <>

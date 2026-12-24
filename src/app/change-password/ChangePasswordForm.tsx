@@ -107,7 +107,7 @@ export function ChangePasswordForm({
           className="flex items-start gap-2.5 rounded-lg border border-[#B2E6E4] bg-[#E6F6F5] px-3.5 py-2.5 text-sm text-[#006E6A]"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00A39D]" aria-hidden="true" />
-          <span>Password diperbarui — mengalihkan ke workspace...</span>
+          <span>Password diperbarui - mengalihkan ke workspace...</span>
         </div>
       )}
 
