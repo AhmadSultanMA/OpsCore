@@ -69,6 +69,15 @@ enum WeeklyReportStatus {
   REVISION_REQUESTED
 }
 
+enum AppProjectStatus {
+  PLANNED
+  IN_PROGRESS
+  SIT_UAT
+  LIVE
+  ON_HOLD
+  CANCELLED
+}
+
 model DepartmentUnit {
   id        String   @id @default(uuid())
   code      String   @unique
@@ -91,6 +100,7 @@ model Squad {
   updatedAt       DateTime         @updatedAt
   members         User[]           @relation("SquadMembers")
   applications    Application[]
+  appProjects     AppProject[]
   dailyActivities DailyActivity[]
   weeklyReports   WeeklyReport[]
 
@@ -123,6 +133,9 @@ model User {
   updatedApplications     Application[]   @relation("AppUpdatedBy")
   appEditorAssignments    AppEditor[]     @relation("AppEditorUser")
   grantedAppEditors       AppEditor[]     @relation("AppEditorGrantedBy")
+  ledProjects             AppProject[]    @relation("AppProjectLead")
+  createdProjects         AppProject[]    @relation("AppProjectCreatedBy")
+  updatedProjects         AppProject[]    @relation("AppProjectUpdatedBy")
   createdActivities       DailyActivity[] @relation("ActivityCreatedBy")
   updatedActivities       DailyActivity[] @relation("ActivityUpdatedBy")
   approvedActivities      DailyActivity[] @relation("ActivityApprovedBy")
@@ -173,12 +186,43 @@ model Application {
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
   editors           AppEditor[]
+  projects          AppProject[]
   dailyActivities   DailyActivity[]
   weeklyReportItems WeeklyReportItem[]
 
   @@index([squadId])
   @@index([status])
   @@index([squadId, archivedAt])
+}
+
+model AppProject {
+  id            String           @id @default(uuid())
+  applicationId String
+  application   Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  squadId       String
+  squad         Squad            @relation(fields: [squadId], references: [id], onDelete: Restrict)
+  code          String           @unique
+  name          String
+  description   String?
+  status        AppProjectStatus @default(PLANNED)
+  startDate     DateTime?
+  targetDate    DateTime?
+  liveDate      DateTime?
+  leadUserId    String?
+  leadUser      User?            @relation("AppProjectLead", fields: [leadUserId], references: [id], onDelete: SetNull)
+  notes         String?
+  links         Json             @default("[]")
+  archivedAt    DateTime?
+  createdById   String
+  createdBy     User             @relation("AppProjectCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById   String
+  updatedBy     User             @relation("AppProjectUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  activities    DailyActivity[]
+
+  @@index([applicationId, archivedAt])
+  @@index([squadId, status])
 }
 
 model AppEditor {
@@ -201,6 +245,8 @@ model DailyActivity {
   squad            Squad             @relation(fields: [squadId], references: [id], onDelete: Restrict)
   applicationId    String?
   application      Application?      @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  projectId        String?
+  project          AppProject?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
   activityDate     DateTime
   weekKey          String
   periodMonth      String
@@ -236,6 +282,7 @@ model DailyActivity {
   @@index([squadId, weekKey, status])
   @@index([squadId, status])
   @@index([applicationId])
+  @@index([projectId])
 }
 
 model ActivityPic {

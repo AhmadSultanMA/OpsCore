@@ -58,6 +58,7 @@ export default async function ApprovalsPage() {
             id: true,
             squadId: true,
             applicationId: true,
+            projectId: true,
             activityDate: true,
             weekKey: true,
             periodMonth: true,
@@ -82,6 +83,9 @@ export default async function ApprovalsPage() {
             version: true,
             squad: { select: { id: true, code: true, name: true } },
             application: { select: { id: true, code: true, name: true } },
+            project: {
+              select: { id: true, code: true, name: true, status: true },
+            },
             createdBy: {
               select: { id: true, username: true, displayName: true, role: true },
             },

@@ -171,4 +171,15 @@ export const APPLICATION_DETAIL_SELECT = {
       displayName: true,
     },
   },
+  projects: {
+    where: { archivedAt: null },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      status: true,
+      archivedAt: true,
+    },
+  },
 } satisfies Prisma.ApplicationSelect;

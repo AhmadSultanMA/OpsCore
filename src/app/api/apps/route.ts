@@ -6,6 +6,7 @@ import {
   APPLICATION_DETAIL_SELECT,
   buildApplicationSearchText,
 } from "@/lib/dossier-search";
+import { isProjectActive } from "@/lib/project-helpers";
 import {
   assertSquadAccess,
   canEditApplication,
@@ -106,6 +107,17 @@ export async function GET(req: Request) {
           { searchText: { contains: qLower } },
           { code: { contains: q, mode: "insensitive" } },
           { name: { contains: q, mode: "insensitive" } },
+          {
+            projects: {
+              some: {
+                archivedAt: null,
+                OR: [
+                  { code: { contains: q, mode: "insensitive" } },
+                  { name: { contains: q, mode: "insensitive" } },
+                ],
+              },
+            },
+          },
         ],
       });
     }
@@ -116,6 +128,8 @@ export async function GET(req: Request) {
       select: APPLICATION_DETAIL_SELECT,
     });
 
+    const qLower = q?.toLowerCase() ?? "";
+
     const apps = rows.map((app) => {
       const canManageAccess = canManageApplicationAccess(user, app);
       const isArchived = app.archivedAt !== null || app.status === "ARCHIVED";
@@ -123,8 +137,31 @@ export async function GET(req: Request) {
         ? canManageAccess
         : canEditApplication(user, app);
 
+      const projectCount = app.projects.length;
+      const activeProjectCount = app.projects.filter((p) =>
+        isProjectActive(p.status, p.archivedAt)
+      ).length;
+      const matchedProjects = qLower
+        ? app.projects
+            .filter(
+              (p) =>
+                p.code.toLowerCase().includes(qLower) ||
+                p.name.toLowerCase().includes(qLower)
+            )
+            .slice(0, 3)
+            .map((p) => ({
+              id: p.id,
+              code: p.code,
+              name: p.name,
+              status: p.status,
+            }))
+        : [];
+
       return {
         ...app,
+        projectCount,
+        activeProjectCount,
+        matchedProjects,
         canEdit,
         canManageAccess,
       };

@@ -27,6 +27,7 @@ import {
   ActivityStatusBadge,
   type ActivityAppOption,
   type ActivityMemberOption,
+  type ActivityProjectOption,
   type ActivityRecord,
   type ActivitySquadOption,
 } from "./StatusBadge";
@@ -51,6 +52,7 @@ export interface ActivitiesWorkspaceProps {
   initialTotal: number;
   squads: ActivitySquadOption[];
   apps: ActivityAppOption[];
+  projects?: ActivityProjectOption[];
   members: ActivityMemberOption[];
 }
 
@@ -63,6 +65,7 @@ export function ActivitiesWorkspace({
   initialTotal,
   squads,
   apps,
+  projects = [],
   members,
 }: ActivitiesWorkspaceProps) {
   const { toast } = useToast();
@@ -339,9 +342,18 @@ export function ActivitiesWorkspace({
                     <td className="px-4 py-3 space-y-1.5">
                       <div className="font-medium text-slate-900">
                         {row.application ? (
-                          <span className="font-mono text-xs font-semibold text-teal-900">
-                            {row.application.code}
-                          </span>
+                          row.project ? (
+                            <span
+                              title={`${row.application.name} — ${row.project.name}`}
+                              className="inline-flex items-center rounded border border-teal-200 bg-teal-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-teal-900"
+                            >
+                              {row.application.code} · {row.project.code}
+                            </span>
+                          ) : (
+                            <span className="font-mono text-xs font-semibold text-teal-900">
+                              {row.application.code}
+                            </span>
+                          )
                         ) : (
                           <span className="text-xs text-slate-600">
                             Team-wide / General
@@ -549,6 +561,7 @@ export function ActivitiesWorkspace({
         activity={editing}
         squads={squads}
         apps={apps}
+        projects={projects}
         members={members}
         onClose={() => setFormOpen(false)}
         onSaved={handleSaved}

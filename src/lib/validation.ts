@@ -54,6 +54,15 @@ export const weeklyReportStatusSchema = z.enum([
   "REVISION_REQUESTED",
 ]);
 
+export const appProjectStatusSchema = z.enum([
+  "PLANNED",
+  "IN_PROGRESS",
+  "SIT_UAT",
+  "LIVE",
+  "ON_HOLD",
+  "CANCELLED",
+]);
+
 export const entityIdSchema = z.string().trim().min(1, "ID is required").max(128);
 
 export const isoDateStringSchema = z
@@ -261,10 +270,95 @@ export const updateAppEditorsSchema = z.object({
   userIds: z.array(entityIdSchema).max(50),
 });
 
+// Application Project Schemas
+export const projectCodeSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(
+    /^[A-Z0-9_-]{2,40}$/,
+    "Project code must be 2-40 uppercase letters, numbers, underscores, or hyphens"
+  );
+
+export const projectLinkSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  title: z.string().trim().min(1, "Link title is required").max(160),
+  url: httpUrlSchema,
+  description: z.string().trim().max(500).nullable().optional(),
+  category: linkCategorySchema,
+});
+
+export type ProjectLink = z.infer<typeof projectLinkSchema>;
+
+export const projectLinksArraySchema = z
+  .array(projectLinkSchema)
+  .max(30, "Maximum 30 links per project");
+
+const nullableIsoDateSchema = z
+  .union([isoDateStringSchema, z.literal("")])
+  .nullable()
+  .optional()
+  .transform((v) => (v === "" ? null : v));
+
+function validateProjectDates(
+  data: {
+    startDate?: string | null;
+    targetDate?: string | null;
+    liveDate?: string | null;
+  },
+  ctx: z.RefinementCtx
+) {
+  if (data.startDate && data.targetDate && data.targetDate < data.startDate) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["targetDate"],
+      message: "Target date cannot be earlier than start date",
+    });
+  }
+  if (data.startDate && data.liveDate && data.liveDate < data.startDate) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["liveDate"],
+      message: "Live date cannot be earlier than start date",
+    });
+  }
+}
+
+export const createAppProjectSchema = z
+  .object({
+    code: projectCodeSchema,
+    name: z.string().trim().min(1, "Project name is required").max(160),
+    description: z.string().trim().max(2000).nullable().optional(),
+    status: appProjectStatusSchema.optional().default("PLANNED"),
+    startDate: nullableIsoDateSchema,
+    targetDate: nullableIsoDateSchema,
+    liveDate: nullableIsoDateSchema,
+    leadUserId: entityIdSchema.nullable().optional(),
+    notes: z.string().trim().max(10000).nullable().optional(),
+    links: projectLinksArraySchema.optional().default([]),
+  })
+  .superRefine(validateProjectDates);
+
+export const updateAppProjectSchema = z
+  .object({
+    code: projectCodeSchema.optional(),
+    name: z.string().trim().min(1, "Project name is required").max(160).optional(),
+    description: z.string().trim().max(2000).nullable().optional(),
+    status: appProjectStatusSchema.optional(),
+    startDate: nullableIsoDateSchema,
+    targetDate: nullableIsoDateSchema,
+    liveDate: nullableIsoDateSchema,
+    leadUserId: entityIdSchema.nullable().optional(),
+    notes: z.string().trim().max(10000).nullable().optional(),
+    links: projectLinksArraySchema.optional(),
+  })
+  .superRefine(validateProjectDates);
+
 // Daily Activity Schemas
 export const createActivitySchema = z.object({
   squadId: entityIdSchema.optional(),
   applicationId: entityIdSchema.nullable().optional(),
+  projectId: entityIdSchema.nullable().optional(),
   activityDate: z.union([isoDateStringSchema, z.string().datetime()]),
   category: activityCategorySchema,
   title: z.string().trim().min(1, "Title is required").max(200),
@@ -280,6 +374,7 @@ export const createActivitySchema = z.object({
 export const updateActivitySchema = z.object({
   version: z.number().int().min(1),
   applicationId: entityIdSchema.nullable().optional(),
+  projectId: entityIdSchema.nullable().optional(),
   activityDate: z.union([isoDateStringSchema, z.string().datetime()]).optional(),
   category: activityCategorySchema.optional(),
   title: z.string().trim().min(1).max(200).optional(),

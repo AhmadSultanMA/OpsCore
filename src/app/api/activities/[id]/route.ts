@@ -10,6 +10,7 @@ const DAILY_ACTIVITY_SELECT = {
   id: true,
   squadId: true,
   applicationId: true,
+  projectId: true,
   activityDate: true,
   weekKey: true,
   periodMonth: true,
@@ -39,6 +40,9 @@ const DAILY_ACTIVITY_SELECT = {
     select: { id: true, code: true, name: true },
   },
   application: {
+    select: { id: true, code: true, name: true, status: true },
+  },
+  project: {
     select: { id: true, code: true, name: true, status: true },
   },
   createdBy: {
@@ -151,6 +155,7 @@ export async function PATCH(
         id: true,
         squadId: true,
         applicationId: true,
+        projectId: true,
         status: true,
         reviewComment: true,
         createdById: true,
@@ -199,6 +204,69 @@ export async function PATCH(
           {
             error:
               "Linked application must be an active application belonging to the same squad",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    const effectiveApplicationId =
+      payload.applicationId !== undefined
+        ? payload.applicationId
+        : existing.applicationId;
+
+    let resolvedProjectId: string | null | undefined = payload.projectId;
+    if (
+      payload.applicationId !== undefined &&
+      payload.applicationId !== existing.applicationId &&
+      payload.projectId === undefined
+    ) {
+      resolvedProjectId = null;
+    }
+
+    const effectiveProjectId =
+      resolvedProjectId !== undefined ? resolvedProjectId : existing.projectId;
+
+    if (effectiveProjectId && !effectiveApplicationId) {
+      return NextResponse.json(
+        {
+          error:
+            "A linked application is required when selecting a project/phase",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (effectiveProjectId && resolvedProjectId !== undefined) {
+      const proj = await db.appProject.findUnique({
+        where: { id: effectiveProjectId },
+        select: {
+          id: true,
+          applicationId: true,
+          squadId: true,
+          archivedAt: true,
+        },
+      });
+      if (!proj) {
+        return NextResponse.json(
+          { error: "Selected project does not exist" },
+          { status: 400 }
+        );
+      }
+      if (proj.squadId !== existing.squadId) {
+        return NextResponse.json(
+          { error: "Forbidden: project belongs to another team" },
+          { status: 403 }
+        );
+      }
+      if (
+        proj.applicationId !== effectiveApplicationId ||
+        (effectiveProjectId !== existing.projectId && proj.archivedAt !== null)
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Selected project must be an active project belonging to the selected application",
           },
           { status: 400 }
         );
@@ -279,6 +347,9 @@ export async function PATCH(
         data: {
           ...(payload.applicationId !== undefined
             ? { applicationId: payload.applicationId }
+            : {}),
+          ...(resolvedProjectId !== undefined
+            ? { projectId: resolvedProjectId }
             : {}),
           ...(weekInfo
             ? {

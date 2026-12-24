@@ -1,4 +1,4 @@
-import { PrismaClient, Criticality, ActivityCategory, ActivityStatus } from "@prisma/client";
+import { PrismaClient, Criticality, ActivityCategory, ActivityStatus, AppProjectStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { dossierBlocksArraySchema, type DossierBlock } from "../src/lib/validation";
 import { getWibWeekInfo, getWeekInfoFromWeekKey } from "../src/lib/week";
@@ -442,11 +442,112 @@ async function main() {
     appsByCode[def.code] = app;
   }
 
+  // 4b. Seed 2 Demo Projects under Medallion (idempotent by unique code)
+  const medallionApp = appsByCode["MEDALLION"];
+  const medallionSquadId = squadsByCode["TEAM-YAN"].id;
+  const projectsByCode: Record<string, { id: string; code: string }> = {};
+  const demoProjects: Array<{
+    code: string;
+    name: string;
+    description: string;
+    status: AppProjectStatus;
+    startDate: Date;
+    targetDate: Date;
+    leadUsername: string;
+    notes: string;
+    links: Array<{
+      id: string;
+      title: string;
+      url: string;
+      description: string;
+      category: string;
+    }>;
+  }> = [
+    {
+      code: "PRJ-MDL-A",
+      name: "Fase A - Core Upgrade [DEMO]",
+      description:
+        "[DEMO] Core workflow engine upgrade and settlement index optimization for Medallion.",
+      status: "IN_PROGRESS",
+      startDate: new Date("2026-11-01T00:00:00.000Z"),
+      targetDate: new Date("2027-01-31T00:00:00.000Z"),
+      leadUsername: "yan",
+      notes: "[DEMO] SIT sign-off completed; final cutover readiness checks underway.",
+      links: [
+        {
+          id: "30000000-0000-4000-8000-000000000001",
+          title: "[DEMO] Fase A Architecture & Cutover Runbook",
+          url: "https://example.com/demo-docs/medallion/fase-a-runbook",
+          description: "[DEMO] Cutover checklist and rollback steps.",
+          category: "RUNBOOK",
+        },
+      ],
+    },
+    {
+      code: "PRJ-MDL-B",
+      name: "Fase B - Settlement Integration [DEMO]",
+      description:
+        "[DEMO] Downstream settlement API integration and automated reconciliation batch.",
+      status: "PLANNED",
+      startDate: new Date("2027-02-01T00:00:00.000Z"),
+      targetDate: new Date("2027-04-30T00:00:00.000Z"),
+      leadUsername: "irza",
+      notes: "[DEMO] Pending Fase A production stabilization.",
+      links: [
+        {
+          id: "30000000-0000-4000-8000-000000000002",
+          title: "[DEMO] Fase B Integration Spec",
+          url: "https://example.com/demo-docs/medallion/fase-b-spec",
+          description: "[DEMO] API contract and reconciliation schedule.",
+          category: "ARCHITECTURE",
+        },
+      ],
+    },
+  ];
+
+  for (const p of demoProjects) {
+    const leadUserId = usersByUsername[p.leadUsername].id;
+    const proj = await prisma.appProject.upsert({
+      where: { code: p.code },
+      update: {
+        applicationId: medallionApp.id,
+        squadId: medallionSquadId,
+        name: p.name,
+        description: p.description,
+        status: p.status,
+        startDate: p.startDate,
+        targetDate: p.targetDate,
+        leadUserId,
+        notes: p.notes,
+        links: p.links,
+        archivedAt: null,
+        updatedById: adminUser.id,
+      },
+      create: {
+        applicationId: medallionApp.id,
+        squadId: medallionSquadId,
+        code: p.code,
+        name: p.name,
+        description: p.description,
+        status: p.status,
+        startDate: p.startDate,
+        targetDate: p.targetDate,
+        leadUserId,
+        notes: p.notes,
+        links: p.links,
+        createdById: adminUser.id,
+        updatedById: adminUser.id,
+      },
+    });
+    projectsByCode[p.code] = { id: proj.id, code: proj.code };
+  }
+
   // 5. Seed Idempotent Daily Activities across statuses, multi-PIC, and TL Self-Approve
   const demoActivities: Array<{
     id: string;
     squadCode: string;
     appCode: string | null;
+    projectCode?: string | null;
     dateStr: string;
     category: ActivityCategory;
     title: string;
@@ -466,6 +567,7 @@ async function main() {
       id: "20000000-0000-4000-8000-000000000101",
       squadCode: "TEAM-YAN",
       appCode: "MEDALLION",
+      projectCode: "PRJ-MDL-A",
       dateStr: "2026-12-22",
       category: "PROD_ISSUE",
       title: "[DEMO] Year-end Medallion batch settlement latency tuning",
@@ -593,6 +695,7 @@ async function main() {
     const weekInfo = getWibWeekInfo(act.dateStr);
     const squadId = squadsByCode[act.squadCode].id;
     const applicationId = act.appCode ? appsByCode[act.appCode].id : null;
+    const projectId = act.projectCode ? projectsByCode[act.projectCode]?.id ?? null : null;
     const creatorId = usersByUsername[act.creatorUsername].id;
     const approverId = act.approverUsername ? usersByUsername[act.approverUsername].id : null;
     const isSubmittedOrBeyond = act.status !== "DRAFT";
@@ -602,6 +705,7 @@ async function main() {
       update: {
         squadId,
         applicationId,
+        projectId,
         activityDate: weekInfo.activityDate,
         weekKey: weekInfo.weekKey,
         periodMonth: weekInfo.periodMonth,
@@ -625,6 +729,7 @@ async function main() {
         id: act.id,
         squadId,
         applicationId,
+        projectId,
         activityDate: weekInfo.activityDate,
         weekKey: weekInfo.weekKey,
         periodMonth: weekInfo.periodMonth,

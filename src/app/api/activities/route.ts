@@ -15,6 +15,7 @@ const DAILY_ACTIVITY_SELECT = {
   id: true,
   squadId: true,
   applicationId: true,
+  projectId: true,
   activityDate: true,
   weekKey: true,
   periodMonth: true,
@@ -48,6 +49,14 @@ const DAILY_ACTIVITY_SELECT = {
     },
   },
   application: {
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      status: true,
+    },
+  },
+  project: {
     select: {
       id: true,
       code: true,
@@ -118,6 +127,7 @@ export async function GET(req: Request) {
 
     const requestedSquadId = searchParams.get("squadId")?.trim() || undefined;
     const appId = searchParams.get("appId")?.trim() || undefined;
+    const projectIdParam = searchParams.get("projectId")?.trim() || undefined;
     const picId = searchParams.get("picId")?.trim() || undefined;
     const createdById = searchParams.get("createdById")?.trim() || undefined;
     const weekKey = searchParams.get("weekKey")?.trim() || undefined;
@@ -163,6 +173,14 @@ export async function GET(req: Request) {
         andConditions.push({ applicationId: null });
       } else {
         andConditions.push({ applicationId: appId });
+      }
+    }
+
+    if (projectIdParam) {
+      if (projectIdParam === "NONE" || projectIdParam === "GENERAL") {
+        andConditions.push({ projectId: null });
+      } else {
+        andConditions.push({ projectId: projectIdParam });
       }
     }
 
@@ -238,6 +256,8 @@ export async function GET(req: Request) {
           { nextWeekPlan: { contains: q, mode: "insensitive" } },
           { application: { code: { contains: q, mode: "insensitive" } } },
           { application: { name: { contains: q, mode: "insensitive" } } },
+          { project: { code: { contains: q, mode: "insensitive" } } },
+          { project: { name: { contains: q, mode: "insensitive" } } },
         ],
       });
     }
@@ -339,6 +359,18 @@ export async function POST(req: Request) {
     }
 
     const applicationId = payload.applicationId ?? null;
+    const projectId = payload.projectId ?? null;
+
+    if (projectId && !applicationId) {
+      return NextResponse.json(
+        {
+          error:
+            "A linked application is required when selecting a project/phase",
+        },
+        { status: 400 }
+      );
+    }
+
     if (applicationId) {
       const app = await db.application.findUnique({
         where: { id: applicationId },
@@ -365,6 +397,39 @@ export async function POST(req: Request) {
       }
     }
 
+    if (projectId) {
+      const proj = await db.appProject.findUnique({
+        where: { id: projectId },
+        select: {
+          id: true,
+          applicationId: true,
+          squadId: true,
+          archivedAt: true,
+        },
+      });
+      if (!proj) {
+        return NextResponse.json(
+          { error: "Selected project does not exist" },
+          { status: 400 }
+        );
+      }
+      if (proj.squadId !== targetSquadId) {
+        return NextResponse.json(
+          { error: "Forbidden: project belongs to another team" },
+          { status: 403 }
+        );
+      }
+      if (proj.applicationId !== applicationId || proj.archivedAt !== null) {
+        return NextResponse.json(
+          {
+            error:
+              "Selected project must be an active project belonging to the selected application",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     const weekInfo = getWibWeekInfo(payload.activityDate);
     const isSubmitted = payload.status === "SUBMITTED";
 
@@ -373,6 +438,7 @@ export async function POST(req: Request) {
         data: {
           squadId: targetSquadId!,
           applicationId,
+          projectId,
           activityDate: weekInfo.activityDate,
           weekKey: weekInfo.weekKey,
           periodMonth: weekInfo.periodMonth,

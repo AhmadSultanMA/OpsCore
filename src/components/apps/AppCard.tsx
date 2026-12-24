@@ -1,7 +1,14 @@
 import Link from "next/link";
-import { Eye, Layers, Pencil, UserCheck } from "lucide-react";
-import type { AppStatus, Criticality } from "@prisma/client";
+import { Eye, FolderKanban, Layers, Pencil, UserCheck } from "lucide-react";
+import type { AppProjectStatus, AppStatus, Criticality } from "@prisma/client";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
+
+export interface MatchedProjectPill {
+  id: string;
+  code: string;
+  name: string;
+  status: AppProjectStatus;
+}
 
 export interface AppListItem {
   id: string;
@@ -15,6 +22,9 @@ export interface AppListItem {
   version: number;
   archivedAt: string | null;
   blockCount: number;
+  projectCount: number;
+  activeProjectCount: number;
+  matchedProjects?: MatchedProjectPill[];
   squad: {
     id: string;
     code: string;
@@ -73,16 +83,17 @@ export function AppCard({ app }: AppCardProps) {
   const stat = STATUS_BADGE[app.status];
   const isArchived = app.status === "ARCHIVED" || Boolean(app.archivedAt);
 
+  const matchedProjects = app.matchedProjects ?? [];
+
   return (
-    <Link
-      href={`/apps/${app.id}`}
+    <div
       className={`group flex flex-col justify-between rounded-xl border bg-white p-5 transition-colors duration-150 ${
         isArchived
           ? "border-slate-200 bg-slate-50/70 hover:border-slate-300"
           : "border-slate-200 hover:border-teal-500"
       }`}
     >
-      <div>
+      <Link href={`/apps/${app.id}`} className="block flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono text-xs font-semibold text-teal-900">
@@ -124,18 +135,55 @@ export function AppCard({ app }: AppCardProps) {
         <p className="mt-2 line-clamp-2 text-sm text-slate-600 leading-relaxed">
           {app.summary || "No operational summary documented yet."}
         </p>
-      </div>
+      </Link>
+
+      {matchedProjects.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {matchedProjects.map((mp) => (
+            <Link
+              key={mp.id}
+              href={`/apps/${app.id}?tab=projects&project=${mp.id}`}
+              className="inline-flex max-w-full items-center gap-1 rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-900 transition-colors hover:border-sky-400 hover:bg-sky-100"
+            >
+              <FolderKanban className="h-3 w-3 shrink-0 text-sky-700" aria-hidden="true" />
+              <span className="truncate">
+                Match: <span className="font-mono font-semibold">{mp.code}</span> ·{" "}
+                {mp.name}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
 
       <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="truncate font-medium text-slate-700">
             <span className="font-mono">{app.squad.code}</span> ·{" "}
             {app.squad.unit.code}
           </span>
-          <span className="inline-flex items-center gap-1 text-slate-500 tabular-nums shrink-0">
-            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            {app.blockCount} {app.blockCount === 1 ? "block" : "blocks"}
-          </span>
+          <div className="flex items-center gap-2.5 shrink-0 tabular-nums">
+            {app.projectCount > 0 && (
+              <Link
+                href={`/apps/${app.id}?tab=projects`}
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 hover:border-teal-400 hover:text-teal-800"
+              >
+                <FolderKanban className="h-3 w-3 text-teal-700" aria-hidden="true" />
+                <span>
+                  {app.activeProjectCount > 0
+                    ? `${app.activeProjectCount} active ${
+                        app.activeProjectCount === 1 ? "project" : "projects"
+                      }`
+                    : `${app.projectCount} ${
+                        app.projectCount === 1 ? "project" : "projects"
+                      }`}
+                </span>
+              </Link>
+            )}
+            <span className="inline-flex items-center gap-1 text-slate-500">
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              {app.blockCount} {app.blockCount === 1 ? "block" : "blocks"}
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-500">
@@ -165,6 +213,6 @@ export function AppCard({ app }: AppCardProps) {
           )}
         </div>
       </div>
-    </Link>
+    </div>
   );
 }

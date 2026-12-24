@@ -1,5 +1,10 @@
 import { ShieldCheck } from "lucide-react";
-import type { ActivityCategory, ActivityStatus, Role } from "@prisma/client";
+import type {
+  ActivityCategory,
+  ActivityStatus,
+  AppProjectStatus,
+  Role,
+} from "@prisma/client";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 
 export interface ActivitySquadOption {
@@ -15,6 +20,14 @@ export interface ActivityAppOption {
   squadId: string;
 }
 
+export interface ActivityProjectOption {
+  id: string;
+  applicationId: string;
+  code: string;
+  name: string;
+  status: AppProjectStatus;
+}
+
 export interface ActivityMemberOption {
   id: string;
   username: string;
@@ -27,6 +40,7 @@ export interface ActivityRecord {
   id: string;
   squadId: string;
   applicationId: string | null;
+  projectId: string | null;
   activityDate: string;
   weekKey: string;
   periodMonth: string;
@@ -51,6 +65,12 @@ export interface ActivityRecord {
   version: number;
   squad: { id: string; code: string; name: string };
   application: { id: string; code: string; name: string } | null;
+  project?: {
+    id: string;
+    code: string;
+    name: string;
+    status: AppProjectStatus;
+  } | null;
   createdBy: { id: string; username: string; displayName: string; role: Role };
   approvedBy: { id: string; username: string; displayName: string; role: Role } | null;
   pics: Array<{

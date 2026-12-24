@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { APPLICATION_DETAIL_SELECT } from "@/lib/dossier-search";
+import { isProjectActive } from "@/lib/project-helpers";
 import {
   canEditApplication,
   canManageApplicationAccess,
@@ -87,6 +88,11 @@ export default async function ApplicationsPage() {
       version: app.version,
       archivedAt: app.archivedAt ? app.archivedAt.toISOString() : null,
       blockCount: Array.isArray(app.dossierBlocks) ? app.dossierBlocks.length : 0,
+      projectCount: app.projects.length,
+      activeProjectCount: app.projects.filter((p) =>
+        isProjectActive(p.status, p.archivedAt)
+      ).length,
+      matchedProjects: [],
       squad: app.squad,
       ownerTeamLead: app.ownerTeamLead,
       sme1: app.sme1,

@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { Save, ShieldCheck } from "lucide-react";
-import type { ActivityCategory, WeeklyReportStatus } from "@prisma/client";
+import type {
+  ActivityCategory,
+  AppProjectStatus,
+  WeeklyReportStatus,
+} from "@prisma/client";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
@@ -36,6 +40,12 @@ export interface RollupItemData {
     ticketRef: string | null;
     progressPct: number;
     isSelfApproved: boolean;
+    project?: {
+      id: string;
+      code: string;
+      name: string;
+      status: AppProjectStatus;
+    } | null;
     createdBy: { id: string; username: string; displayName: string };
     approvedBy: { id: string; username: string; displayName: string } | null;
     pics: Array<{
@@ -171,8 +181,16 @@ function RollupRow({
               />
             )}
             {item.application ? (
-              <span className="rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono text-xs font-semibold text-teal-900">
+              <span
+                title={
+                  act?.project
+                    ? `${item.application.name} — ${act.project.name}`
+                    : item.application.name
+                }
+                className="rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono text-xs font-semibold text-teal-900"
+              >
                 {item.application.code}
+                {act?.project ? ` · ${act.project.code}` : ""}
               </span>
             ) : (
               <Badge variant="neutral" size="sm">

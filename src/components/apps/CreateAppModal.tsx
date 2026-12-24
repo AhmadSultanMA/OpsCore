@@ -132,6 +132,9 @@ export function CreateAppModal({
         blockCount: Array.isArray(raw.dossierBlocks)
           ? raw.dossierBlocks.length
           : 0,
+        projectCount: 0,
+        activeProjectCount: 0,
+        matchedProjects: [],
         squad: raw.squad,
         ownerTeamLead: raw.ownerTeamLead,
         sme1: raw.sme1 ?? null,
@@ -154,11 +157,11 @@ export function CreateAppModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="New Application Project"
+      title="New Application"
       description={
         isTeamLead
           ? "Create a new application directly in your team. You are automatically assigned as the TL owner."
-          : "Assign the project to a team. The team's active TL becomes the application owner automatically."
+          : "Assign the application to a team. The team's active TL becomes the application owner automatically."
       }
       size="md"
     >
@@ -395,7 +398,7 @@ export function CreateAppModal({
             loading={submitting}
             disabled={!hasActiveTeamLead}
           >
-            Create Project
+            Create Application
           </Button>
         </div>
       </form>

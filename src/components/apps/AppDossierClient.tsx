@@ -24,6 +24,16 @@ import { useToast } from "@/components/ui/Toast";
 import { BlockRenderer } from "./BlockRenderer";
 import { DossierBlockEditor } from "./DossierBlockEditor";
 import { AccessDrawer, type SquadMemberOption } from "./AccessDrawer";
+import {
+  AppProjectsTab,
+  type AppProjectRecord,
+} from "./AppProjectsTab";
+import {
+  AppActivitiesTab,
+  type AppScopedActivityItem,
+} from "./AppActivitiesTab";
+
+export type AppDetailTab = "dossier" | "projects" | "activities";
 
 export interface AppDossierData {
   id: string;
@@ -128,16 +138,38 @@ function formatWibTimestamp(iso: string): string {
 export interface AppDossierClientProps {
   initialApp: AppDossierData;
   squadMembers: SquadMemberOption[];
+  initialProjects?: AppProjectRecord[];
+  initialActivities?: AppScopedActivityItem[];
+  initialTab?: AppDetailTab;
+  initialProjectId?: string | null;
 }
 
 export function AppDossierClient({
   initialApp,
   squadMembers,
+  initialProjects = [],
+  initialActivities = [],
+  initialTab = "dossier",
+  initialProjectId = null,
 }: AppDossierClientProps) {
   const { toast } = useToast();
   const [app, setApp] = useState<AppDossierData>(initialApp);
+  const [projects, setProjects] = useState<AppProjectRecord[]>(initialProjects);
+  const [activeTab, setActiveTab] = useState<AppDetailTab>(initialTab);
   const [editing, setEditing] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  function switchTab(next: AppDetailTab) {
+    setActiveTab(next);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", next);
+      if (next !== "projects") {
+        url.searchParams.delete("project");
+      }
+      window.history.replaceState(null, "", url.pathname + url.search);
+    }
+  }
 
   // Draft fields for edit mode
   const [draftName, setDraftName] = useState(app.name);
@@ -183,6 +215,7 @@ export function AppDossierClient({
   }, [app.dossierBlocks, effectiveBlockFilter]);
 
   function enterEditMode() {
+    switchTab("dossier");
     setDraftName(app.name);
     setDraftAliases(app.aliases.join(", "));
     setDraftSummary(app.summary ?? "");
@@ -459,6 +492,47 @@ export function AppDossierClient({
         </div>
       </header>
 
+      {/* 3-Tab Navigation Bar */}
+      {!editing && (
+        <div
+          role="tablist"
+          aria-label="Application detail sections"
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1"
+        >
+          {(
+            [
+              { key: "dossier", label: "Overview & Dossier" },
+              {
+                key: "projects",
+                label: `Projects (${projects.filter((p) => !p.archivedAt).length})`,
+              },
+              {
+                key: "activities",
+                label: `Activities (${initialActivities.length})`,
+              },
+            ] as const
+          ).map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => switchTab(tab.key)}
+                className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer tabular-nums ${
+                  active
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Edit Mode Banners & Form */}
       {editing && (
         <div className="space-y-4">
@@ -608,8 +682,8 @@ export function AppDossierClient({
         </div>
       )}
 
-      {/* Read-Only Blocks View */}
-      {!editing && (
+      {/* Read-Only Blocks View (Overview & Dossier tab) */}
+      {!editing && activeTab === "dossier" && (
         <div className="space-y-4">
           {app.dossierBlocks.length === 0 ? (
             <EmptyState
@@ -677,6 +751,29 @@ export function AppDossierClient({
             </>
           )}
         </div>
+      )}
+
+      {/* Projects Tab */}
+      {!editing && activeTab === "projects" && (
+        <AppProjectsTab
+          appId={app.id}
+          appCode={app.code}
+          canEdit={app.canEdit}
+          canManageAccess={app.canManageAccess}
+          projects={projects}
+          squadMembers={squadMembers}
+          initialOpenProjectId={initialProjectId}
+          onProjectsChange={setProjects}
+        />
+      )}
+
+      {/* Activities Tab */}
+      {!editing && activeTab === "activities" && (
+        <AppActivitiesTab
+          appCode={app.code}
+          activities={initialActivities}
+          projects={projects}
+        />
       )}
 
       {app.canManageAccess && (

@@ -83,6 +83,9 @@ export function AppsDirectory({
             version: number;
             archivedAt?: string | null;
             dossierBlocks?: unknown;
+            projectCount?: number;
+            activeProjectCount?: number;
+            matchedProjects?: AppListItem["matchedProjects"];
             squad: AppListItem["squad"];
             ownerTeamLead: AppListItem["ownerTeamLead"];
             sme1?: AppListItem["sme1"];
@@ -104,6 +107,14 @@ export function AppsDirectory({
             blockCount: Array.isArray(raw.dossierBlocks)
               ? raw.dossierBlocks.length
               : 0,
+            projectCount: typeof raw.projectCount === "number" ? raw.projectCount : 0,
+            activeProjectCount:
+              typeof raw.activeProjectCount === "number"
+                ? raw.activeProjectCount
+                : 0,
+            matchedProjects: Array.isArray(raw.matchedProjects)
+              ? raw.matchedProjects
+              : [],
             squad: raw.squad,
             ownerTeamLead: raw.ownerTeamLead,
             sme1: raw.sme1 ?? null,
@@ -156,7 +167,7 @@ export function AppsDirectory({
     setApps((prev) => [newApp, ...prev]);
     toast({
       variant: "success",
-      title: "Project created",
+      title: "Application created",
       description: `${newApp.code} (${newApp.name}) assigned to ${newApp.squad.code} · TL ${newApp.ownerTeamLead.displayName}.`,
     });
   }
@@ -177,7 +188,7 @@ export function AppsDirectory({
         {canCreateApp && (
           <Button variant="primary" onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>New Project</span>
+            <span>New Application</span>
           </Button>
         )}
       </div>
@@ -193,7 +204,7 @@ export function AppsDirectory({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search code, name, alias, IP, notes, contact, or link..."
+            placeholder="Search app code, name, alias, project code, IP, notes, or link..."
             aria-label="Search applications and dossiers"
             className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
           />
@@ -271,8 +282,8 @@ export function AppsDirectory({
               ? "Try broadening your search keyword or clearing active filters."
               : canCreateApp
                 ? isAdmin
-                  ? "Create your first application project and assign it to a team."
-                  : "Create your first application project for your team."
+                  ? "Create your first application and assign it to a team."
+                  : "Create your first application for your team."
                 : "No applications have been assigned to your team yet."
           }
           action={
@@ -287,7 +298,7 @@ export function AppsDirectory({
             ) : canCreateApp ? (
               <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>New Project</span>
+                <span>New Application</span>
               </Button>
             ) : undefined
           }

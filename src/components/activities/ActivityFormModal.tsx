@@ -9,6 +9,7 @@ import { MultiPicSelect } from "./MultiPicSelect";
 import type {
   ActivityAppOption,
   ActivityMemberOption,
+  ActivityProjectOption,
   ActivityRecord,
   ActivitySquadOption,
 } from "./StatusBadge";
@@ -28,6 +29,7 @@ export interface ActivityFormModalProps {
   activity: ActivityRecord | null;
   squads: ActivitySquadOption[];
   apps: ActivityAppOption[];
+  projects?: ActivityProjectOption[];
   members: ActivityMemberOption[];
   onClose: () => void;
   onSaved: (
@@ -46,6 +48,7 @@ export function ActivityFormModal({
   activity,
   squads,
   apps,
+  projects = [],
   members,
   onClose,
   onSaved,
@@ -56,6 +59,7 @@ export function ActivityFormModal({
   const [squadId, setSquadId] = useState("");
   const [activityDate, setActivityDate] = useState(todayWibDate());
   const [applicationId, setApplicationId] = useState("");
+  const [projectId, setProjectId] = useState("");
   const [category, setCategory] = useState<ActivityCategory>("BAU");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -81,6 +85,7 @@ export function ActivityFormModal({
       setSquadId(activity.squadId);
       setActivityDate(activity.activityDate.slice(0, 10));
       setApplicationId(activity.applicationId ?? "");
+      setProjectId(activity.projectId ?? "");
       setCategory(activity.category);
       setTitle(activity.title);
       setDescription(activity.description);
@@ -101,6 +106,7 @@ export function ActivityFormModal({
       setSquadId(initialSquad);
       setActivityDate(todayWibDate());
       setApplicationId("");
+      setProjectId("");
       setCategory("BAU");
       setTitle("");
       setDescription("");
@@ -116,6 +122,14 @@ export function ActivityFormModal({
   const scopedApps = useMemo(
     () => apps.filter((a) => a.squadId === squadId),
     [apps, squadId]
+  );
+
+  const scopedProjects = useMemo(
+    () =>
+      applicationId
+        ? projects.filter((p) => p.applicationId === applicationId)
+        : [],
+    [projects, applicationId]
   );
 
   const scopedMembers = useMemo(
@@ -163,6 +177,7 @@ export function ActivityFormModal({
         ? {
             version: activity!.version,
             applicationId: applicationId || null,
+            projectId: applicationId ? projectId || null : null,
             activityDate,
             category,
             title: title.trim(),
@@ -180,6 +195,7 @@ export function ActivityFormModal({
         : {
             ...(isAdmin ? { squadId } : {}),
             applicationId: applicationId || null,
+            projectId: applicationId ? projectId || null : null,
             activityDate,
             category,
             title: title.trim(),
@@ -301,6 +317,7 @@ export function ActivityFormModal({
               onChange={(e) => {
                 setSquadId(e.target.value);
                 setApplicationId("");
+                setProjectId("");
                 setPicIds([]);
               }}
               className="mt-1 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700"
@@ -408,7 +425,7 @@ export function ActivityFormModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label
               htmlFor="act-app"
@@ -420,13 +437,40 @@ export function ActivityFormModal({
               id="act-app"
               disabled={Boolean(submitting)}
               value={applicationId}
-              onChange={(e) => setApplicationId(e.target.value)}
+              onChange={(e) => {
+                setApplicationId(e.target.value);
+                setProjectId("");
+              }}
               className="mt-1 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700"
             >
               <option value="">Team-wide / General</option>
               {scopedApps.map((app) => (
                 <option key={app.id} value={app.id}>
                   {app.code} — {app.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="act-project"
+              className="block text-xs font-semibold text-slate-800"
+            >
+              Project / Phase{" "}
+              <span className="font-normal text-slate-500">(optional)</span>
+            </label>
+            <select
+              id="act-project"
+              disabled={Boolean(submitting) || !applicationId}
+              value={applicationId ? projectId : ""}
+              onChange={(e) => setProjectId(e.target.value)}
+              className="mt-1 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700 disabled:bg-slate-50 disabled:text-slate-400"
+            >
+              <option value="">General / Non-Project</option>
+              {scopedProjects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code} — {p.name}
                 </option>
               ))}
             </select>

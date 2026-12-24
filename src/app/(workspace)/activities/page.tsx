@@ -12,7 +12,8 @@ export default async function ActivitiesPage() {
   const isAdmin = user.role === "ADMIN";
   const squadScope = isAdmin ? undefined : user.squadId ?? "__NONE__";
 
-  const [total, rawActivities, squads, apps, members] = await Promise.all([
+  const [total, rawActivities, squads, apps, projects, members] =
+    await Promise.all([
     !isAdmin && !user.squadId
       ? Promise.resolve(0)
       : db.dailyActivity.count({
@@ -28,6 +29,7 @@ export default async function ActivitiesPage() {
             id: true,
             squadId: true,
             applicationId: true,
+            projectId: true,
             activityDate: true,
             weekKey: true,
             periodMonth: true,
@@ -52,6 +54,9 @@ export default async function ActivitiesPage() {
             version: true,
             squad: { select: { id: true, code: true, name: true } },
             application: { select: { id: true, code: true, name: true } },
+            project: {
+              select: { id: true, code: true, name: true, status: true },
+            },
             createdBy: {
               select: { id: true, username: true, displayName: true, role: true },
             },
@@ -92,6 +97,22 @@ export default async function ActivitiesPage() {
           },
           orderBy: { code: "asc" },
           select: { id: true, code: true, name: true, squadId: true },
+        }),
+    !isAdmin && !user.squadId
+      ? Promise.resolve([])
+      : db.appProject.findMany({
+          where: {
+            ...(isAdmin ? {} : { squadId: squadScope }),
+            archivedAt: null,
+          },
+          orderBy: { code: "asc" },
+          select: {
+            id: true,
+            applicationId: true,
+            code: true,
+            name: true,
+            status: true,
+          },
         }),
     !isAdmin && !user.squadId
       ? Promise.resolve([])
@@ -137,6 +158,7 @@ export default async function ActivitiesPage() {
       initialTotal={total}
       squads={squads}
       apps={apps}
+      projects={projects}
       members={members}
     />
   );

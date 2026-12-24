@@ -80,6 +80,14 @@ export const WEEKLY_REPORT_ITEM_SELECT = {
       progressPct: true,
       status: true,
       isSelfApproved: true,
+      project: {
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          status: true,
+        },
+      },
       createdBy: {
         select: { id: true, username: true, displayName: true, role: true },
       },
