@@ -45,8 +45,113 @@
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
   }
+
+  /* Neutralize harsh browser autofill background tint */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+    -webkit-text-fill-color: #0f172a !important;
+    caret-color: var(--accent-primary);
+    transition: background-color 5000s ease-in-out 0s;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Lightweight GPU-accelerated login & brand animations */
+@keyframes hub-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -20px, 0) scale(1.06);
+  }
+}
+
+@keyframes hub-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 22px, 0) scale(1.05);
+  }
+}
+
+@keyframes hub-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes hub-pulse-dash {
+  0% {
+    stroke-dashoffset: 160;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes card-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes form-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20%,
+  60% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  40%,
+  80% {
+    transform: translate3d(6px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-hub-drift-a {
+    animation: hub-drift-a 16s ease-in-out infinite;
+  }
+
+  .animate-hub-drift-b {
+    animation: hub-drift-b 20s ease-in-out infinite;
+  }
+
+  .animate-hub-breathe {
+    animation: hub-breathe 3.4s ease-in-out infinite;
+  }
+
+  .animate-hub-pulse-dash {
+    animation: hub-pulse-dash 3.2s linear infinite;
+  }
+
+  .animate-card-enter {
+    animation: card-enter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-form-shake {
+    animation: form-shake 0.36s ease-in-out;
+  }
 }

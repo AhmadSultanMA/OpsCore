@@ -12,7 +12,6 @@ import {
   Flame,
   LayoutDashboard,
   ScrollText,
-  ShieldCheck,
   Users,
   X,
   type LucideIcon,
@@ -20,6 +19,7 @@ import {
 import type { Role } from "@prisma/client";
 import type { SessionUser } from "@/lib/auth";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 interface NavItem {
   href: string;
@@ -103,16 +103,9 @@ export function Sidebar({
         <Link
           href="/dashboard"
           onClick={isMobile ? onCloseMobile : undefined}
-          className="flex min-w-0 items-center gap-2.5 text-slate-900"
+          className="flex min-w-0 items-center text-slate-900"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-          </span>
-          {!isCompact && (
-            <span className="truncate text-sm font-semibold tracking-tight">
-              IT Ops &amp; App Hub
-            </span>
-          )}
+          <BrandLogo size="sm" collapsed={isCompact} />
         </Link>
 
         {isMobile ? (

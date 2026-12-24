@@ -16,7 +16,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "IT Ops & App Hub",
-  description: "Internal application dossier and squad activity hub",
+  description:
+    "Single Source of Truth for Applications, Dossiers & Team Activities",
 };
 
 export default function RootLayout({

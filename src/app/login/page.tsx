@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
 import { getSession } from "@/lib/auth";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { LoginHero } from "./LoginHero";
 import { LoginForm } from "./LoginForm";
 
 export default async function LoginPage() {
@@ -14,31 +15,54 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--surface-canvas)] px-4 py-10">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-7">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+    <main className="flex min-h-screen flex-col bg-[#F8FAFC] lg:flex-row">
+      {/* Compact animated dark header banner on mobile / tablet */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#061A1B] via-[#0A2E2E] to-[#0F4C4C] px-5 py-6 text-white lg:hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(153, 246, 228, 0.35) 1px, transparent 1px)",
+            backgroundSize: "20px 20px",
+          }}
+        />
+        <div className="relative z-10 mx-auto flex max-w-md items-center justify-between gap-3">
+          <BrandLogo size="md" variant="dark" animated />
+          <span className="rounded-full border border-teal-400/25 bg-white/5 px-2.5 py-0.5 font-mono text-[10px] font-medium text-teal-200">
+            EIAS · BCOS · RAS
           </span>
-          <div>
-            <h1 className="text-lg font-semibold text-slate-900 tracking-tight">
-              IT Ops &amp; App Hub
-            </h1>
-            <p className="text-xs text-slate-600">
-              Sign in with your local team account
+        </div>
+      </div>
+
+      {/* Desktop left visual hero panel */}
+      <LoginHero />
+
+      {/* Right sign-in panel */}
+      <section className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200/90 bg-white p-7 shadow-[0_12px_40px_-14px_rgba(15,23,42,0.12)] sm:p-8 animate-card-enter motion-reduce:animate-none">
+          <div className="space-y-1.5">
+            <div className="mb-4 lg:hidden">
+              <BrandLogo size="sm" variant="light" />
+            </div>
+            <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+              Welcome back
+            </h2>
+            <p className="text-sm text-slate-600">
+              Sign in with your local team username
             </p>
           </div>
-        </div>
 
-        <div className="mt-6">
-          <LoginForm />
-        </div>
+          <div className="mt-6">
+            <LoginForm />
+          </div>
 
-        <p className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500 leading-relaxed">
-          Accounts are provisioned by your Department Head or TL. Contact your
-          TL if you need a password reset.
-        </p>
-      </div>
+          <p className="mt-6 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-500">
+            Accounts are provisioned by your Department Head or TL. Contact your
+            TL if you need a password reset.
+          </p>
+        </div>
+      </section>
     </main>
   );
 }

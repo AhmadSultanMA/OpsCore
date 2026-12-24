@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { KeyRound } from "lucide-react";
 import { getSession } from "@/lib/auth";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 
 export default async function ChangePasswordPage() {
@@ -12,11 +12,9 @@ export default async function ChangePasswordPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--surface-canvas)] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-[0_12px_36px_-14px_rgba(15,23,42,0.1)]">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white">
-            <KeyRound className="h-5 w-5" aria-hidden="true" />
-          </span>
+          <BrandLogo size="md" showText={false} />
           <div>
             <h1 className="text-lg font-semibold text-slate-900 tracking-tight">
               Update password
