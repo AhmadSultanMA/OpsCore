@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { weeklyReportStatusSchema } from "@/lib/validation";
 import { getWibWeekInfo } from "@/lib/week";
 import {
   getActiveNewRound,
@@ -11,11 +12,16 @@ import {
   type WeeklyReportSummary,
 } from "@/components/weekly/WeeklyListClient";
 
-export default async function WeeklyReportsPage() {
+export default async function WeeklyReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ squadId?: string; status?: string }>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login");
 
   const { user } = session;
+  const query = await searchParams;
   const isAdmin = user.role === "ADMIN";
   const currentWibWeekKey = getWibWeekInfo(new Date()).weekKey;
 
@@ -72,6 +78,17 @@ export default async function WeeklyReportsPage() {
       ? `${user.squad.code} · ${user.squad.name}`
       : "Unassigned Team";
 
+  const validSquadIds = new Set(squads.map((s) => s.id));
+  const rawSquadId = query.squadId?.trim();
+  const initialSquadFilter =
+    isAdmin && rawSquadId && validSquadIds.has(rawSquadId) ? rawSquadId : "ALL";
+
+  const rawStatus = query.status?.trim().toUpperCase();
+  const parsedStatus = rawStatus
+    ? weeklyReportStatusSchema.safeParse(rawStatus)
+    : null;
+  const initialStatusFilter = parsedStatus?.success ? parsedStatus.data : "ALL";
+
   return (
     <WeeklyListClient
       userRole={user.role}
@@ -79,6 +96,8 @@ export default async function WeeklyReportsPage() {
       currentWibWeekKey={currentWibWeekKey}
       initialReports={initialReports}
       squads={squads}
+      initialSquadFilter={initialSquadFilter}
+      initialStatusFilter={initialStatusFilter}
     />
   );
 }

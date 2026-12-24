@@ -43,17 +43,18 @@ export default async function DashboardPage() {
             code: true,
             name: true,
             unit: { select: { code: true, name: true } },
-            teamLead: { select: { displayName: true, username: true } },
+            teamLead: { select: { id: true, displayName: true, username: true } },
             members: {
               where: { isActive: true },
               select: { id: true },
             },
             applications: {
-              where: { archivedAt: null, status: { not: "ARCHIVED" } },
+              where: { archivedAt: null, status: "ACTIVE" },
               select: { id: true },
             },
             weeklyReports: {
               where: { status: "SUBMITTED" },
+              orderBy: { submittedAt: "asc" },
               select: { id: true },
             },
           },
@@ -128,12 +129,29 @@ export default async function DashboardPage() {
       }
     }
 
-    const totalApps = squads.reduce(
-      (sum, sq) => sum + sq.applications.length,
+    const matrixRows = squads.map((sq) => {
+      const pendingWeeklyCount = sq.weeklyReports.length;
+      return {
+        id: sq.id,
+        code: sq.code,
+        name: sq.name,
+        unitCode: sq.unit.code,
+        teamLead: sq.teamLead,
+        activeMembersCount: sq.members.length,
+        activeAppsCount: sq.applications.length,
+        pendingWeeklyCount,
+        singlePendingWeeklyId:
+          pendingWeeklyCount === 1 ? sq.weeklyReports[0].id : null,
+        highlightsCount: highlightsPerSquad.get(sq.id) ?? 0,
+      };
+    });
+
+    const totalApps = matrixRows.reduce(
+      (sum, row) => sum + row.activeAppsCount,
       0
     );
-    const totalHighlights = Array.from(highlightsPerSquad.values()).reduce(
-      (a, b) => a + b,
+    const totalHighlights = matrixRows.reduce(
+      (sum, row) => sum + row.highlightsCount,
       0
     );
 
@@ -173,17 +191,18 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* 4-Squad Matrix Table */}
+        {/* 4-Team Matrix Table */}
         <section className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3.5">
             <h3 className="text-sm font-semibold text-slate-900">
               4-Team Portfolio &amp; Reporting Matrix
             </h3>
             <span className="text-xs text-slate-500">
-              Scoped across EIAS, BCOS, and RAS
+              Scoped across EIAS, BCOS, and RAS · Click any team or metric to
+              drill down
             </span>
           </div>
-          <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[720px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
                 <th className="px-5 py-3">Team / Unit</th>
@@ -195,53 +214,134 @@ export default async function DashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 tabular-nums">
-              {squads.map((sq) => {
-                const sqHighlights = highlightsPerSquad.get(sq.id) ?? 0;
-                const sqPending = sq.weeklyReports.length;
-
-                return (
-                  <tr key={sq.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-3">
+              {matrixRows.map((row) => (
+                <tr key={row.id} className="hover:bg-slate-50/40">
+                  <td className="px-5 py-3">
+                    <Link
+                      href={`/activities?squadId=${row.id}`}
+                      title="View team activities"
+                      aria-label={`View activities for ${row.code}`}
+                      className="group/cell -mx-2 -my-1.5 block rounded-lg px-2 py-1.5 transition-colors hover:bg-teal-50/70"
+                    >
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-teal-900">
-                          {sq.code}
+                        <span className="font-mono text-xs font-semibold text-teal-900 group-hover/cell:underline">
+                          {row.code}
                         </span>
                         <Badge variant="neutral" size="sm">
-                          {sq.unit.code}
+                          {row.unitCode}
                         </Badge>
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 text-teal-700 opacity-0 transition-opacity group-hover/cell:opacity-100"
+                          aria-hidden="true"
+                        />
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-600">{sq.name}</p>
-                    </td>
-                    <td className="px-5 py-3 font-medium text-slate-800">
-                      {sq.teamLead?.displayName ?? "Unassigned"}
-                    </td>
-                    <td className="px-5 py-3 text-right font-mono text-slate-700">
-                      {sq.members.length}
-                    </td>
-                    <td className="px-5 py-3 text-right font-mono text-slate-800 font-semibold">
-                      {sq.applications.length}
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      {sqPending > 0 ? (
-                        <Badge variant="info" size="sm">
-                          {sqPending} awaiting review
-                        </Badge>
-                      ) : (
-                        <span className="text-xs text-slate-400">0</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      {sqHighlights > 0 ? (
-                        <Badge variant="danger" size="sm">
-                          {sqHighlights} flagged
-                        </Badge>
-                      ) : (
-                        <span className="text-xs text-slate-400">0</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        {row.name}
+                      </p>
+                    </Link>
+                  </td>
+
+                  <td className="px-5 py-3">
+                    {row.teamLead ? (
+                      <Link
+                        href={`/admin/users?squadId=${row.id}&q=${encodeURIComponent(row.teamLead.username)}`}
+                        title="Manage Team Lead account"
+                        aria-label={`Manage Team Lead account for ${row.teamLead.displayName}`}
+                        className="group/cell inline-flex items-center gap-1 rounded-md px-2 py-1 -mx-2 font-medium text-slate-800 transition-colors hover:bg-teal-50 hover:text-teal-900"
+                      >
+                        <span>{row.teamLead.displayName}</span>
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 text-teal-700 opacity-0 transition-opacity group-hover/cell:opacity-100"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    ) : (
+                      <span className="text-xs text-slate-400">Unassigned</span>
+                    )}
+                  </td>
+
+                  <td className="px-5 py-3 text-right">
+                    <Link
+                      href={`/admin/users?squadId=${row.id}&status=active`}
+                      title="View active members"
+                      aria-label={`View ${row.activeMembersCount} active members in ${row.code}`}
+                      className="group/cell inline-flex items-center justify-end gap-1 rounded-md px-2 py-1 font-mono text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-900 hover:underline"
+                    >
+                      <span>{row.activeMembersCount}</span>
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 text-teal-700 opacity-0 transition-opacity group-hover/cell:opacity-100"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </td>
+
+                  <td className="px-5 py-3 text-right">
+                    <Link
+                      href={`/apps?squadId=${row.id}&status=ACTIVE`}
+                      title="View active applications"
+                      aria-label={`View ${row.activeAppsCount} active applications in ${row.code}`}
+                      className="group/cell inline-flex items-center justify-end gap-1 rounded-md px-2 py-1 font-mono text-sm font-semibold text-slate-800 transition-colors hover:bg-teal-50 hover:text-teal-900 hover:underline"
+                    >
+                      <span>{row.activeAppsCount}</span>
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 text-teal-700 opacity-0 transition-opacity group-hover/cell:opacity-100"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </td>
+
+                  <td className="px-5 py-3 text-right">
+                    {row.pendingWeeklyCount === 1 && row.singlePendingWeeklyId ? (
+                      <Link
+                        href={`/weekly/${row.singlePendingWeeklyId}`}
+                        title="Open weekly report for review"
+                        aria-label={`Open pending weekly report for ${row.code}`}
+                        className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-900 transition-colors hover:border-sky-400 hover:bg-sky-100"
+                      >
+                        <span>1 awaiting review</span>
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    ) : row.pendingWeeklyCount > 1 ? (
+                      <Link
+                        href={`/weekly?squadId=${row.id}&status=SUBMITTED`}
+                        title="View submitted weekly reports"
+                        aria-label={`View ${row.pendingWeeklyCount} submitted weekly reports for ${row.code}`}
+                        className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-900 transition-colors hover:border-sky-400 hover:bg-sky-100"
+                      >
+                        <span>{row.pendingWeeklyCount} awaiting review</span>
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    ) : (
+                      <Link
+                        href={`/weekly?squadId=${row.id}`}
+                        title="View weekly report history"
+                        aria-label={`View weekly report history for ${row.code}`}
+                        className="inline-flex items-center rounded-md px-2 py-1 font-mono text-xs text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                      >
+                        0
+                      </Link>
+                    )}
+                  </td>
+
+                  <td className="px-5 py-3 text-right">
+                    {row.highlightsCount > 0 ? (
+                      <Link
+                        href={`/highlights?squadId=${row.id}`}
+                        title="View flagged highlights"
+                        aria-label={`View ${row.highlightsCount} flagged highlights for ${row.code}`}
+                        className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-950 transition-colors hover:border-amber-400 hover:bg-amber-100"
+                      >
+                        <span>{row.highlightsCount} flagged</span>
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    ) : (
+                      <span className="inline-block px-2 py-1 font-mono text-xs text-slate-400">
+                        0
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </section>

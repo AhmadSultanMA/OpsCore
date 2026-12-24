@@ -54,6 +54,7 @@ export interface ActivitiesWorkspaceProps {
   apps: ActivityAppOption[];
   projects?: ActivityProjectOption[];
   members: ActivityMemberOption[];
+  initialSquadFilter?: string;
 }
 
 export function ActivitiesWorkspace({
@@ -67,6 +68,7 @@ export function ActivitiesWorkspace({
   apps,
   projects = [],
   members,
+  initialSquadFilter = "ALL",
 }: ActivitiesWorkspaceProps) {
   const { toast } = useToast();
   const isAdmin = userRole === "ADMIN";
@@ -75,7 +77,10 @@ export function ActivitiesWorkspace({
   const [total, setTotal] = useState(initialTotal);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(Math.max(1, Math.ceil(initialTotal / 25)));
-  const [filters, setFilters] = useState<ActivityFilterState>(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState<ActivityFilterState>({
+    ...DEFAULT_FILTERS,
+    squadId: isAdmin ? initialSquadFilter : "ALL",
+  });
   const [loading, setLoading] = useState(false);
 
   const [formOpen, setFormOpen] = useState(false);

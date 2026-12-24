@@ -4,25 +4,47 @@ import { db } from "@/lib/db";
 import { ActivitiesWorkspace } from "@/components/activities/ActivitiesWorkspace";
 import type { ActivityRecord } from "@/components/activities/StatusBadge";
 
-export default async function ActivitiesPage() {
+export default async function ActivitiesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ squadId?: string }>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login");
 
   const { user } = session;
+  const query = await searchParams;
   const isAdmin = user.role === "ADMIN";
-  const squadScope = isAdmin ? undefined : user.squadId ?? "__NONE__";
 
-  const [total, rawActivities, squads, apps, projects, members] =
-    await Promise.all([
+  const squads = isAdmin
+    ? await db.squad.findMany({
+        where: { isActive: true },
+        orderBy: { code: "asc" },
+        select: { id: true, code: true, name: true },
+      })
+    : [];
+
+  const validSquadIds = new Set(squads.map((s) => s.id));
+  const rawSquadId = query.squadId?.trim();
+  const initialSquadFilter =
+    isAdmin && rawSquadId && validSquadIds.has(rawSquadId) ? rawSquadId : "ALL";
+
+  const squadScope = isAdmin
+    ? initialSquadFilter !== "ALL"
+      ? initialSquadFilter
+      : undefined
+    : user.squadId ?? "__NONE__";
+
+  const [total, rawActivities, apps, projects, members] = await Promise.all([
     !isAdmin && !user.squadId
       ? Promise.resolve(0)
       : db.dailyActivity.count({
-          where: isAdmin ? undefined : { squadId: squadScope },
+          where: squadScope ? { squadId: squadScope } : undefined,
         }),
     !isAdmin && !user.squadId
       ? Promise.resolve([])
       : db.dailyActivity.findMany({
-          where: isAdmin ? undefined : { squadId: squadScope },
+          where: squadScope ? { squadId: squadScope } : undefined,
           orderBy: [{ activityDate: "desc" }, { updatedAt: "desc" }],
           take: 25,
           select: {
@@ -80,13 +102,6 @@ export default async function ActivitiesPage() {
             },
           },
         }),
-    isAdmin
-      ? db.squad.findMany({
-          where: { isActive: true },
-          orderBy: { code: "asc" },
-          select: { id: true, code: true, name: true },
-        })
-      : Promise.resolve([]),
     !isAdmin && !user.squadId
       ? Promise.resolve([])
       : db.application.findMany({
@@ -160,6 +175,7 @@ export default async function ActivitiesPage() {
       apps={apps}
       projects={projects}
       members={members}
+      initialSquadFilter={initialSquadFilter}
     />
   );
 }

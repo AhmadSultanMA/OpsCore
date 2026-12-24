@@ -8,11 +8,16 @@ import {
   type HighlightFeedItem,
 } from "@/components/weekly/HighlightsFeedClient";
 
-export default async function HighlightsPage() {
+export default async function HighlightsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ squadId?: string }>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login");
 
   const { user } = session;
+  const query = await searchParams;
 
   if (user.role === "OFFICER") {
     return (
@@ -117,12 +122,18 @@ export default async function HighlightsPage() {
       ? `${user.squad.code} · ${user.squad.name}`
       : "Unassigned Team";
 
+  const validSquadIds = new Set(squads.map((s) => s.id));
+  const rawSquadId = query.squadId?.trim();
+  const initialSquadFilter =
+    isAdmin && rawSquadId && validSquadIds.has(rawSquadId) ? rawSquadId : "ALL";
+
   return (
     <HighlightsFeedClient
       userRole={user.role}
       scopeLabel={scopeLabel}
       initialHighlights={highlights as HighlightFeedItem[]}
       squads={squads}
+      initialSquadFilter={initialSquadFilter}
     />
   );
 }

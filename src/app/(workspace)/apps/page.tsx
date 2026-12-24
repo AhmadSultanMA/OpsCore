@@ -7,34 +7,55 @@ import {
   canEditApplication,
   canManageApplicationAccess,
 } from "@/lib/rbac";
+import { appStatusSchema } from "@/lib/validation";
 import { AppsDirectory } from "@/components/apps/AppsDirectory";
 import type { AppListItem } from "@/components/apps/AppCard";
 import type { SquadWithLeadOption } from "@/components/apps/CreateAppModal";
 
-export default async function ApplicationsPage() {
+export default async function ApplicationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ squadId?: string; status?: string }>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login");
 
   const { user } = session;
+  const query = await searchParams;
   const isAdmin = user.role === "ADMIN";
   const isTeamLead = user.role === "TEAM_LEAD";
+  const canSeeArchived = isAdmin || isTeamLead;
 
-  const [rawApps, rawSquads] = await Promise.all([
-    !isAdmin && !user.squadId
-      ? Promise.resolve([])
-      : db.application.findMany({
-          where: {
-            ...(isAdmin ? {} : { squadId: user.squadId! }),
-            archivedAt: null,
-            status: { not: "ARCHIVED" },
+  const rawStatus = query.status?.trim().toUpperCase();
+  const parsedStatus = rawStatus ? appStatusSchema.safeParse(rawStatus) : null;
+  const initialStatusFilter =
+    parsedStatus?.success &&
+    (parsedStatus.data !== "ARCHIVED" || canSeeArchived)
+      ? parsedStatus.data
+      : "ALL";
+
+  const rawSquads = isAdmin
+    ? await db.squad.findMany({
+        where: { isActive: true },
+        orderBy: { code: "asc" },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          unit: { select: { code: true } },
+          teamLead: {
+            select: {
+              id: true,
+              username: true,
+              displayName: true,
+              isActive: true,
+            },
           },
-          orderBy: [{ criticality: "asc" }, { name: "asc" }],
-          select: APPLICATION_DETAIL_SELECT,
-        }),
-    isAdmin
-      ? db.squad.findMany({
-          where: { isActive: true },
-          orderBy: { code: "asc" },
+        },
+      })
+    : isTeamLead && user.squadId
+      ? await db.squad.findMany({
+          where: { id: user.squadId, isActive: true },
           select: {
             id: true,
             code: true,
@@ -50,26 +71,34 @@ export default async function ApplicationsPage() {
             },
           },
         })
-      : isTeamLead && user.squadId
-        ? db.squad.findMany({
-            where: { id: user.squadId, isActive: true },
-            select: {
-              id: true,
-              code: true,
-              name: true,
-              unit: { select: { code: true } },
-              teamLead: {
-                select: {
-                  id: true,
-                  username: true,
-                  displayName: true,
-                  isActive: true,
-                },
-              },
-            },
-          })
-        : Promise.resolve([]),
-  ]);
+      : [];
+
+  const validSquadIds = new Set(rawSquads.map((s) => s.id));
+  const rawSquadId = query.squadId?.trim();
+  const initialSquadFilter =
+    isAdmin && rawSquadId && validSquadIds.has(rawSquadId) ? rawSquadId : "ALL";
+
+  const effectiveSquadId = isAdmin
+    ? initialSquadFilter !== "ALL"
+      ? initialSquadFilter
+      : undefined
+    : user.squadId ?? undefined;
+
+  const rawApps =
+    !isAdmin && !user.squadId
+      ? []
+      : await db.application.findMany({
+          where: {
+            ...(effectiveSquadId ? { squadId: effectiveSquadId } : {}),
+            ...(initialStatusFilter === "ARCHIVED"
+              ? { status: "ARCHIVED" }
+              : initialStatusFilter !== "ALL"
+                ? { archivedAt: null, status: initialStatusFilter }
+                : { archivedAt: null, status: { not: "ARCHIVED" } }),
+          },
+          orderBy: [{ criticality: "asc" }, { name: "asc" }],
+          select: APPLICATION_DETAIL_SELECT,
+        });
 
   const initialApps: AppListItem[] = rawApps.map((app) => {
     const canManageAccess = canManageApplicationAccess(user, app);
@@ -128,6 +157,8 @@ export default async function ApplicationsPage() {
       ownSquadLabel={ownSquadLabel}
       initialApps={initialApps}
       squads={squads}
+      initialSquadFilter={initialSquadFilter}
+      initialStatusFilter={initialStatusFilter}
     />
   );
 }

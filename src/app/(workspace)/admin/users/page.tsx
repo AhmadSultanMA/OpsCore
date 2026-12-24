@@ -5,7 +5,11 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { UserTable } from "@/components/users/UserTable";
 
-export default async function AdminUsersPage() {
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ squadId?: string; status?: string; q?: string }>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login");
 
@@ -42,7 +46,8 @@ export default async function AdminUsersPage() {
     );
   }
 
-  const [users, squads] = await Promise.all([
+  const [query, users, squads] = await Promise.all([
+    searchParams,
     db.user.findMany({
       orderBy: [{ role: "asc" }, { displayName: "asc" }],
       select: {
@@ -66,12 +71,30 @@ export default async function AdminUsersPage() {
     }),
   ]);
 
+  const validSquadIds = new Set(squads.map((s) => s.id));
+  const rawSquadId = query.squadId?.trim();
+  const initialSquadFilter =
+    rawSquadId === "NONE" || (rawSquadId && validSquadIds.has(rawSquadId))
+      ? rawSquadId
+      : "ALL";
+  const rawStatus = query.status?.trim().toLowerCase();
+  const initialStatusFilter: "ALL" | "ACTIVE" | "INACTIVE" =
+    rawStatus === "active"
+      ? "ACTIVE"
+      : rawStatus === "inactive"
+        ? "INACTIVE"
+        : "ALL";
+  const initialQuery = query.q?.trim() ?? "";
+
   return (
     <UserTable
       mode="admin"
       currentUserId={session.user.id}
       initialUsers={users}
       squads={squads}
+      initialSquadFilter={initialSquadFilter}
+      initialStatusFilter={initialStatusFilter}
+      initialQuery={initialQuery}
     />
   );
 }

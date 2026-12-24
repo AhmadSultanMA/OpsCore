@@ -42,6 +42,8 @@ export interface WeeklyListClientProps {
   currentWibWeekKey: string;
   initialReports: WeeklyReportSummary[];
   squads: Array<{ id: string; code: string; name: string }>;
+  initialSquadFilter?: string;
+  initialStatusFilter?: string;
 }
 
 export function WeeklyListClient({
@@ -50,6 +52,8 @@ export function WeeklyListClient({
   currentWibWeekKey,
   initialReports,
   squads,
+  initialSquadFilter = "ALL",
+  initialStatusFilter = "ALL",
 }: WeeklyListClientProps) {
   const router = useRouter();
   const { toast } = useToast();
@@ -59,8 +63,10 @@ export function WeeklyListClient({
 
   const [weekKeyInput, setWeekKeyInput] = useState(currentWibWeekKey);
   const [openingWeek, setOpeningWeek] = useState(false);
-  const [squadFilter, setSquadFilter] = useState("ALL");
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [squadFilter, setSquadFilter] = useState(
+    isAdmin ? initialSquadFilter : "ALL"
+  );
+  const [statusFilter, setStatusFilter] = useState(initialStatusFilter);
   const [updatedOnly, setUpdatedOnly] = useState(false);
 
   const updatedCount = useMemo(
@@ -214,6 +220,20 @@ export function WeeklyListClient({
         >
           <span>Updated / Resubmitted ({updatedCount})</span>
         </button>
+
+        {(squadFilter !== "ALL" || statusFilter !== "ALL" || updatedOnly) && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setSquadFilter("ALL");
+              setStatusFilter("ALL");
+              setUpdatedOnly(false);
+            }}
+          >
+            Clear filters
+          </Button>
+        )}
       </div>
 
       {filteredReports.length === 0 ? (

@@ -19,6 +19,8 @@ export interface AppsDirectoryProps {
   ownSquadLabel: string;
   initialApps: AppListItem[];
   squads: SquadWithLeadOption[];
+  initialSquadFilter?: string;
+  initialStatusFilter?: string;
 }
 
 export function AppsDirectory({
@@ -27,14 +29,20 @@ export function AppsDirectory({
   ownSquadLabel,
   initialApps,
   squads,
+  initialSquadFilter = "ALL",
+  initialStatusFilter = "ALL",
 }: AppsDirectoryProps) {
   const { toast } = useToast();
   const [apps, setApps] = useState<AppListItem[]>(initialApps);
   const [query, setQuery] = useState("");
-  const [squadFilter, setSquadFilter] = useState("ALL");
+  const [squadFilter, setSquadFilter] = useState(
+    userRole === "ADMIN" ? initialSquadFilter : "ALL"
+  );
   const [criticalityFilter, setCriticalityFilter] = useState("ALL");
-  const [statusFilter, setStatusFilter] = useState("ALL");
-  const [includeArchived, setIncludeArchived] = useState(false);
+  const [statusFilter, setStatusFilter] = useState(initialStatusFilter);
+  const [includeArchived, setIncludeArchived] = useState(
+    initialStatusFilter === "ARCHIVED"
+  );
   const [loading, setLoading] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
 
@@ -269,6 +277,16 @@ export function AppsDirectory({
             />
             <span>Include archived</span>
           </label>
+        )}
+
+        {(query ||
+          squadFilter !== "ALL" ||
+          criticalityFilter !== "ALL" ||
+          statusFilter !== "ALL" ||
+          includeArchived) && (
+          <Button variant="ghost" size="sm" onClick={resetFilters}>
+            Clear filters
+          </Button>
         )}
       </div>
 

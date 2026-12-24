@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Flame, ShieldCheck } from "lucide-react";
 import type { Role, WeeklyReportStatus } from "@prisma/client";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { HighlightBadge, WeeklyStatusBadge } from "./HighlightBadge";
 
@@ -47,6 +48,7 @@ export interface HighlightsFeedClientProps {
   scopeLabel: string;
   initialHighlights: HighlightFeedItem[];
   squads: Array<{ id: string; code: string; name: string }>;
+  initialSquadFilter?: string;
 }
 
 export function HighlightsFeedClient({
@@ -54,9 +56,12 @@ export function HighlightsFeedClient({
   scopeLabel,
   initialHighlights,
   squads,
+  initialSquadFilter = "ALL",
 }: HighlightsFeedClientProps) {
   const isAdmin = userRole === "ADMIN";
-  const [squadFilter, setSquadFilter] = useState("ALL");
+  const [squadFilter, setSquadFilter] = useState(
+    isAdmin ? initialSquadFilter : "ALL"
+  );
   const [weekFilter, setWeekFilter] = useState("ALL");
 
   const availableWeeks = useMemo(() => {
@@ -122,6 +127,19 @@ export function HighlightsFeedClient({
             </option>
           ))}
         </select>
+
+        {(squadFilter !== "ALL" || weekFilter !== "ALL") && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setSquadFilter("ALL");
+              setWeekFilter("ALL");
+            }}
+          >
+            Clear filters
+          </Button>
+        )}
       </div>
 
       {filtered.length === 0 ? (

@@ -43,6 +43,9 @@ export interface UserTableProps {
   initialUsers: UserRecord[];
   squads: SquadOption[];
   ownSquad?: SquadOption | null;
+  initialSquadFilter?: string;
+  initialStatusFilter?: "ALL" | "ACTIVE" | "INACTIVE";
+  initialQuery?: string;
 }
 
 const ROLE_BADGE: Record<Role, { label: string; variant: BadgeVariant }> = {
@@ -57,13 +60,20 @@ export function UserTable({
   initialUsers,
   squads,
   ownSquad,
+  initialSquadFilter = "ALL",
+  initialStatusFilter = "ALL",
+  initialQuery = "",
 }: UserTableProps) {
   const { toast } = useToast();
   const [users, setUsers] = useState<UserRecord[]>(initialUsers);
-  const [query, setQuery] = useState("");
-  const [squadFilter, setSquadFilter] = useState("ALL");
+  const [query, setQuery] = useState(initialQuery);
+  const [squadFilter, setSquadFilter] = useState(
+    mode === "admin" ? initialSquadFilter : "ALL"
+  );
   const [roleFilter, setRoleFilter] = useState("ALL");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">(
+    initialStatusFilter
+  );
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserRecord | null>(null);
@@ -263,6 +273,24 @@ export function UserTable({
           <option value="ACTIVE">Active Only</option>
           <option value="INACTIVE">Deactivated Only</option>
         </select>
+
+        {(query ||
+          squadFilter !== "ALL" ||
+          roleFilter !== "ALL" ||
+          statusFilter !== "ALL") && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setQuery("");
+              setSquadFilter("ALL");
+              setRoleFilter("ALL");
+              setStatusFilter("ALL");
+            }}
+          >
+            Clear filters
+          </Button>
+        )}
       </div>
 
       {/* Table */}
