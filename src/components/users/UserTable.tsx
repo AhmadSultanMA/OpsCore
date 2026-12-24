@@ -182,8 +182,8 @@ export function UserTable({
         <div>
           <h2 className="text-lg font-semibold text-slate-900 tracking-tight">
             {mode === "admin"
-              ? "User & Squad Accounts"
-              : `${ownSquad?.code ?? "Squad"} Members`}
+              ? "User & Team Accounts"
+              : `${ownSquad?.code ?? "Team"} Members`}
           </h2>
           <p className="mt-0.5 text-sm text-slate-600 tabular-nums">
             {activeCount} active · {inactiveCount} deactivated
@@ -223,13 +223,13 @@ export function UserTable({
         {mode === "admin" && (
           <>
             <select
-              aria-label="Filter by squad"
+              aria-label="Filter by team"
               value={squadFilter}
               onChange={(e) => setSquadFilter(e.target.value)}
               className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-teal-700"
             >
-              <option value="ALL">All Squads</option>
-              <option value="NONE">Dept Head (No Squad)</option>
+              <option value="ALL">All Teams</option>
+              <option value="NONE">Dept Head (No Team)</option>
               {squads.map((sq) => (
                 <option key={sq.id} value={sq.id}>
                   {sq.code} — {sq.name}
@@ -245,7 +245,7 @@ export function UserTable({
             >
               <option value="ALL">All Roles</option>
               <option value="ADMIN">Admin</option>
-              <option value="TEAM_LEAD">Team Lead</option>
+              <option value="TEAM_LEAD">TL</option>
               <option value="OFFICER">Officer</option>
             </select>
           </>
@@ -293,7 +293,7 @@ export function UserTable({
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
                 <th className="px-4 py-3">User</th>
                 <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Squad</th>
+                <th className="px-4 py-3">Team</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -344,7 +344,7 @@ export function UserTable({
                     <td className="px-4 py-3">
                       {row.role === "ADMIN" ? (
                         <span className="text-xs font-medium text-slate-600">
-                          All Squads
+                          All Teams
                         </span>
                       ) : row.squad ? (
                         <div>

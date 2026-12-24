@@ -170,7 +170,7 @@ export function ActivitiesWorkspace({
       toast({
         variant: "success",
         title: "Activity submitted",
-        description: "Sent to Squad Team Lead for review.",
+        description: "Sent to TL for review.",
       });
     } catch {
       toast({
@@ -247,7 +247,7 @@ export function ActivitiesWorkspace({
         description: resetFromApproved
           ? "Because this activity was previously approved, it now requires re-approval."
           : resubmitted
-            ? "Sent back to your Squad Team Lead with your revision details."
+            ? "Sent back to your TL with your revision details."
             : undefined,
       });
     }
@@ -258,7 +258,7 @@ export function ActivitiesWorkspace({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-slate-900 tracking-tight">
-            Squad Activities
+            Team Activities
           </h2>
           <p className="mt-0.5 text-sm text-slate-600 tabular-nums">
             {total} {total === 1 ? "activity" : "activities"} · {scopeLabel}
@@ -292,7 +292,7 @@ export function ActivitiesWorkspace({
         <EmptyState
           icon={<Activity className="h-5 w-5" aria-hidden="true" />}
           title="No activities found"
-          description="Try clearing active filters, or log a new daily activity for your squad."
+          description="Try clearing active filters, or log a new daily activity for your team."
           action={
             <Button variant="secondary" size="sm" onClick={handleResetFilters}>
               Reset filters
@@ -344,7 +344,7 @@ export function ActivitiesWorkspace({
                           </span>
                         ) : (
                           <span className="text-xs text-slate-600">
-                            Squad-wide / General
+                            Team-wide / General
                           </span>
                         )}
                       </div>

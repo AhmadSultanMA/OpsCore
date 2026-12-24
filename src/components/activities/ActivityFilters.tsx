@@ -73,7 +73,7 @@ export function ActivityFilters({
             value={filters.q}
             onChange={(e) => onChange({ q: e.target.value })}
             placeholder="Search title, keterangan, ticket ref (PIR/CRQ/INC), or app..."
-            aria-label="Search squad activities"
+            aria-label="Search team activities"
             className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
           />
           {loading && (
@@ -86,7 +86,7 @@ export function ActivityFilters({
 
         {isAdmin && (
           <select
-            aria-label="Filter by squad"
+            aria-label="Filter by team"
             value={filters.squadId}
             onChange={(e) =>
               onChange({
@@ -97,7 +97,7 @@ export function ActivityFilters({
             }
             className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-800 focus:border-teal-700"
           >
-            <option value="ALL">All Squads</option>
+            <option value="ALL">All Teams</option>
             {squads.map((sq) => (
               <option key={sq.id} value={sq.id}>
                 {sq.code} — {sq.name}
@@ -113,7 +113,7 @@ export function ActivityFilters({
           className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-800 focus:border-teal-700"
         >
           <option value="ALL">All Applications</option>
-          <option value="GENERAL">Squad-wide / General</option>
+          <option value="GENERAL">Team-wide / General</option>
           {visibleApps.map((app) => (
             <option key={app.id} value={app.id}>
               {app.code} — {app.name}

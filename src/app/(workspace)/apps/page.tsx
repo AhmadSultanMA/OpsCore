@@ -106,10 +106,10 @@ export default async function ApplicationsPage() {
   }));
 
   const ownSquadLabel = isAdmin
-    ? "All Squads"
+    ? "All Teams"
     : user.squad
       ? `${user.squad.code} · ${user.squad.name}`
-      : "Unassigned Squad";
+      : "Unassigned Team";
 
   return (
     <AppsDirectory

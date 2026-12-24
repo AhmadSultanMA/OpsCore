@@ -157,8 +157,8 @@ export function CreateAppModal({
       title="New Application Project"
       description={
         isTeamLead
-          ? "Create a new application directly in your squad. You are automatically assigned as the Team Lead owner."
-          : "Assign the project to a squad. The squad's active Team Lead becomes the application owner automatically."
+          ? "Create a new application directly in your team. You are automatically assigned as the TL owner."
+          : "Assign the project to a team. The team's active TL becomes the application owner automatically."
       }
       size="md"
     >
@@ -181,7 +181,7 @@ export function CreateAppModal({
             htmlFor="app-squad"
             className="block text-sm font-medium text-slate-800"
           >
-            {isTeamLead ? "Squad" : "Target Squad"}
+            {isTeamLead ? "Team" : "Target Team"}
           </label>
           {isTeamLead ? (
             <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900">
@@ -196,7 +196,7 @@ export function CreateAppModal({
                   <span className="text-slate-700">— {selectedSquad.name}</span>
                 </>
               ) : (
-                <span className="text-slate-500">No active squad assigned</span>
+                <span className="text-slate-500">No active team assigned</span>
               )}
             </div>
           ) : (
@@ -231,8 +231,8 @@ export function CreateAppModal({
                   />
                   <span>
                     {isTeamLead
-                      ? "Team Lead Owner: "
-                      : "Auto-assigned Team Lead Owner: "}
+                      ? "TL Owner: "
+                      : "Auto-assigned TL Owner: "}
                     <strong className="font-semibold">
                       {isTeamLead
                         ? currentUser.displayName
@@ -254,8 +254,8 @@ export function CreateAppModal({
                     aria-hidden="true"
                   />
                   <span>
-                    This squad has no active Team Lead. Assign a Team Lead in
-                    Admin Users first.
+                    This team has no active TL. Assign a TL in Admin Users
+                    first.
                   </span>
                 </>
               )}

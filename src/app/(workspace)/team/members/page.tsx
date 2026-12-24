@@ -20,8 +20,8 @@ export default async function TeamMembersPage() {
             </h2>
             <p className="mt-1 text-sm text-slate-600">
               {session.user.role === "ADMIN"
-                ? "Use the Admin Users console to manage Team Leads and Officers across all squads."
-                : "Only Squad Team Leads can manage Officer accounts for their squad."}
+                ? "Use the Admin Users console to manage TLs and Officers across all teams."
+                : "Only Team Leads (TL) can manage Officer accounts for their team."}
             </p>
             <div className="mt-4">
               <Link

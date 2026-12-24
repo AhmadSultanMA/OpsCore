@@ -20,7 +20,7 @@ export default async function AdminUsersPage() {
             </h2>
             <p className="mt-1 text-sm text-slate-600">
               Only the Department Head (Admin) can manage accounts across all
-              squads.
+              teams.
             </p>
             <div className="mt-4">
               <Link
@@ -32,7 +32,7 @@ export default async function AdminUsersPage() {
                 className="text-sm font-medium text-teal-700 hover:text-teal-800 underline"
               >
                 {session.user.role === "TEAM_LEAD"
-                  ? "Go to Squad Members"
+                  ? "Go to Team Members"
                   : "Return to Dashboard"}
               </Link>
             </div>

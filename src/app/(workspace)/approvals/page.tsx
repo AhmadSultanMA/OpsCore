@@ -25,16 +25,15 @@ export default async function ApprovalsPage() {
               Team Lead access required
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Daily activity approvals are managed by your Squad Team Lead. You
-              can track your submitted and returned logs on the Squad Activities
-              page.
+              Daily activity approvals are managed by your TL. You can track
+              your submitted and returned logs on the Team Activities page.
             </p>
             <div className="mt-4">
               <Link
                 href="/activities"
                 className="text-sm font-medium text-teal-700 underline hover:text-teal-800"
               >
-                Go to Squad Activities
+                Go to Team Activities
               </Link>
             </div>
           </div>
@@ -126,10 +125,10 @@ export default async function ApprovalsPage() {
   }));
 
   const scopeLabel = isAdmin
-    ? "All Squads (Read-Only Audit)"
+    ? "All Teams (Read-Only Audit)"
     : user.squad
       ? `${user.squad.code} · ${user.squad.name}`
-      : "Unassigned Squad";
+      : "Unassigned Team";
 
   return (
     <ApprovalsQueue

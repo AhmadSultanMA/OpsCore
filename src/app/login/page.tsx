@@ -25,7 +25,7 @@ export default async function LoginPage() {
               IT Ops &amp; App Hub
             </h1>
             <p className="text-xs text-slate-600">
-              Sign in with your local squad account
+              Sign in with your local team account
             </p>
           </div>
         </div>
@@ -35,8 +35,8 @@ export default async function LoginPage() {
         </div>
 
         <p className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500 leading-relaxed">
-          Accounts are provisioned by your Department Head or Squad Team Lead.
-          Contact your Team Lead if you need a password reset.
+          Accounts are provisioned by your Department Head or TL. Contact your
+          TL if you need a password reset.
         </p>
       </div>
     </main>

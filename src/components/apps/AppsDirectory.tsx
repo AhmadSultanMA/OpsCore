@@ -207,12 +207,12 @@ export function AppsDirectory({
 
         {isAdmin && (
           <select
-            aria-label="Filter by squad"
+            aria-label="Filter by team"
             value={squadFilter}
             onChange={(e) => setSquadFilter(e.target.value)}
             className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-teal-700"
           >
-            <option value="ALL">All Squads</option>
+            <option value="ALL">All Teams</option>
             {squads.map((sq) => (
               <option key={sq.id} value={sq.id}>
                 {sq.code} — {sq.name}
@@ -271,9 +271,9 @@ export function AppsDirectory({
               ? "Try broadening your search keyword or clearing active filters."
               : canCreateApp
                 ? isAdmin
-                  ? "Create your first application project and assign it to a squad."
-                  : "Create your first application project for your squad."
-                : "No applications have been assigned to your squad yet."
+                  ? "Create your first application project and assign it to a team."
+                  : "Create your first application project for your team."
+                : "No applications have been assigned to your team yet."
           }
           action={
             query ||

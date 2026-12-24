@@ -24,12 +24,12 @@ export default async function HighlightsPage() {
           />
           <div>
             <h2 className="text-base font-semibold text-slate-900">
-              Restricted to Team Leads &amp; Department Head
+              Restricted to TLs &amp; Department Head
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              The Executive Highlights feed is available to Squad Team Leads and
-              the Department Head. You can view your squad&apos;s weekly reports
-              in Weekly Reports.
+              The Executive Highlights feed is available to TLs and the
+              Department Head. You can view your team&apos;s weekly reports in
+              Weekly Reports.
             </p>
             <div className="mt-4">
               <Link
@@ -112,10 +112,10 @@ export default async function HighlightsPage() {
   ]);
 
   const scopeLabel = isAdmin
-    ? "All 4 Squads"
+    ? "All 4 Teams"
     : user.squad
       ? `${user.squad.code} · ${user.squad.name}`
-      : "Unassigned Squad";
+      : "Unassigned Team";
 
   return (
     <HighlightsFeedClient

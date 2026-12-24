@@ -53,7 +53,7 @@ function getNavItemsForRole(role: Role): NavItem[] {
       { href: "/approvals", label: "Approvals", icon: CheckSquare },
       { href: "/weekly", label: "Weekly Reports", icon: FileBarChart2 },
       { href: "/highlights", label: "Highlights", icon: Flame },
-      { href: "/team/members", label: "Squad Members", icon: Users },
+      { href: "/team/members", label: "Team Members", icon: Users },
     ];
   }
 
@@ -90,10 +90,10 @@ export function Sidebar({
   const roleMeta = ROLE_META[user.role];
   const squadLabel =
     user.role === "ADMIN"
-      ? "All Squads"
+      ? "All Teams"
       : user.squad
         ? `${user.squad.code} · ${user.squad.name}`
-        : "Unassigned Squad";
+        : "Unassigned Team";
 
   const renderContent = (isCompact: boolean, isMobile: boolean) => (
     <div className="flex h-full flex-col bg-[var(--surface-chrome)] border-r border-slate-200">

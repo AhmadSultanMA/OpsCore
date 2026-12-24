@@ -16,11 +16,11 @@ import { Badge } from "@/components/ui/Badge";
 const ROUTE_TITLES: Array<{ prefix: string; title: string }> = [
   { prefix: "/dashboard", title: "Dashboard" },
   { prefix: "/apps", title: "Applications" },
-  { prefix: "/activities", title: "Squad Activities" },
+  { prefix: "/activities", title: "Team Activities" },
   { prefix: "/approvals", title: "Daily Approvals" },
   { prefix: "/weekly", title: "Weekly Reports" },
   { prefix: "/highlights", title: "Highlights" },
-  { prefix: "/team/members", title: "Squad Members" },
+  { prefix: "/team/members", title: "Team Members" },
   { prefix: "/admin/users", title: "Admin Users" },
 ];
 
@@ -76,7 +76,7 @@ export function Topbar({ user, onOpenMobileMenu }: TopbarProps) {
   const pageTitle = resolvePageTitle(pathname);
   const squadScope =
     user.role === "ADMIN"
-      ? "All Squads"
+      ? "All Teams"
       : user.squad
         ? user.squad.code
         : "Unassigned";
@@ -134,7 +134,7 @@ export function Topbar({ user, onOpenMobileMenu }: TopbarProps) {
                 </p>
                 <p className="mt-1 truncate text-xs text-slate-600">
                   {user.role === "ADMIN"
-                    ? "Department Head · All Squads"
+                    ? "Department Head · All Teams"
                     : user.squad
                       ? `${user.squad.code} · ${user.squad.name}`
                       : user.role}

@@ -217,23 +217,23 @@ export function ApprovalsQueue({
           href="/activities"
           className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
         >
-          View All Squad Activities
+          View All Team Activities
         </Link>
       </div>
 
       {isAdmin && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
           <span>
-            Read-only audit view across all squads. Daily activity approvals are
-            performed by each Squad Team Lead.
+            Read-only audit view across all teams. Daily activity approvals are
+            performed by each Team Lead (TL).
           </span>
           <select
-            aria-label="Filter pending items by squad"
+            aria-label="Filter pending items by team"
             value={squadFilter}
             onChange={(e) => setSquadFilter(e.target.value)}
             className="h-8 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-teal-700"
           >
-            <option value="ALL">All Squads ({items.length})</option>
+            <option value="ALL">All Teams ({items.length})</option>
             {squads.map((sq) => (
               <option key={sq.id} value={sq.id}>
                 {sq.code} — {sq.name}

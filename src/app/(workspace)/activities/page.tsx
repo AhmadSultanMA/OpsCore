@@ -122,10 +122,10 @@ export default async function ActivitiesPage() {
   }));
 
   const scopeLabel = isAdmin
-    ? "All Squads"
+    ? "All Teams"
     : user.squad
       ? `${user.squad.code} · ${user.squad.name}`
-      : "Unassigned Squad";
+      : "Unassigned Team";
 
   return (
     <ActivitiesWorkspace

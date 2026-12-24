@@ -228,7 +228,7 @@ export function ReviewActionBar({
               disabled={submitting}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="Optional note for the Squad Team Lead..."
+              placeholder="Optional note for the TL..."
               className="mt-1.5 block w-full rounded-lg border border-slate-300 p-2 text-sm text-slate-900 focus:border-teal-700"
             />
           </div>
@@ -240,7 +240,7 @@ export function ReviewActionBar({
         open={returnOpen}
         onClose={() => !submitting && setReturnOpen(false)}
         title={`Return ${squadCode} (${weekKey}) for Revision`}
-        description="Provide clear guidance so the Squad Team Lead can update narratives or re-sync activities."
+        description="Provide clear guidance so the TL can update narratives or re-sync activities."
         size="sm"
         footer={
           <>

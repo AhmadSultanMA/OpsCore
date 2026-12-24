@@ -159,32 +159,32 @@ async function main() {
     unitsByCode[u.code] = unit;
   }
 
-  // 2. Seed 4 Active Squads (TL-Rima / NCMS explicitly excluded)
+  // 2. Seed 4 Active Teams (TL-Rima / NCMS explicitly excluded)
   const squadDefs = [
     {
-      code: "SQ-YAN",
-      name: "Squad Yan — Treasury & Core Enterprise",
+      code: "TEAM-YAN",
+      name: "Team Yan — Treasury & Core Enterprise",
       unitCode: "EIAS",
       tl: { username: "yan", displayName: "Yan Achsri", email: "yan.demo@example.com" },
       officer: { username: "irza", displayName: "Irza", email: "irza.demo@example.com" },
     },
     {
-      code: "SQ-FAJAR",
-      name: "Squad Fajar — Digital Channel & Assistant",
+      code: "TEAM-FAJAR",
+      name: "Team Fajar — Digital Channel & Assistant",
       unitCode: "BCOS",
       tl: { username: "fajar", displayName: "Fajar", email: "fajar.demo@example.com" },
       officer: { username: "diki", displayName: "Diki", email: "diki.demo@example.com" },
     },
     {
-      code: "SQ-TATO",
-      name: "Squad Tato — Branch & Operations Platform",
+      code: "TEAM-TATO",
+      name: "Team Tato — Branch & Operations Platform",
       unitCode: "BCOS",
       tl: { username: "tato", displayName: "Tato", email: "tato.demo@example.com" },
       officer: { username: "nisa", displayName: "Nisa", email: "nisa.demo@example.com" },
     },
     {
-      code: "SQ-FAIQ",
-      name: "Squad Faiq — Robotic Process Automation",
+      code: "TEAM-FAIQ",
+      name: "Team Faiq — Robotic Process Automation",
       unitCode: "RAS",
       tl: { username: "faiq", displayName: "Faiq", email: "faiq.demo@example.com" },
       officer: { username: "andhini", displayName: "Andhini", email: "andhini.demo@example.com" },
@@ -316,7 +316,7 @@ async function main() {
       name: "Medallion",
       aliases: ["MDL", "Enterprise Medallion"],
       summary: "[DEMO] Enterprise internal operations and workflow orchestration platform.",
-      squadCode: "SQ-YAN",
+      squadCode: "TEAM-YAN",
       tlUsername: "yan",
       officerUsername: "irza",
       criticality: "CRITICAL",
@@ -326,7 +326,7 @@ async function main() {
       name: "OPICS",
       aliases: ["Treasury OPICS"],
       summary: "[DEMO] Treasury back-office settlement, FX, and money-market processing system.",
-      squadCode: "SQ-YAN",
+      squadCode: "TEAM-YAN",
       tlUsername: "yan",
       officerUsername: "irza",
       criticality: "CRITICAL",
@@ -336,7 +336,7 @@ async function main() {
       name: "Omnichannel",
       aliases: ["OMNI", "Branch Omni"],
       summary: "[DEMO] Unified customer engagement and assisted service channel hub.",
-      squadCode: "SQ-FAJAR",
+      squadCode: "TEAM-FAJAR",
       tlUsername: "fajar",
       officerUsername: "diki",
       criticality: "HIGH",
@@ -346,7 +346,7 @@ async function main() {
       name: "Chatbot Aisyah",
       aliases: ["Aisyah Virtual Assistant"],
       summary: "[DEMO] Conversational banking virtual assistant and FAQ triage engine.",
-      squadCode: "SQ-FAJAR",
+      squadCode: "TEAM-FAJAR",
       tlUsername: "fajar",
       officerUsername: "diki",
       criticality: "HIGH",
@@ -356,7 +356,7 @@ async function main() {
       name: "EXA",
       aliases: ["EXA Branch"],
       summary: "[DEMO] Branch operational execution and teller support application.",
-      squadCode: "SQ-TATO",
+      squadCode: "TEAM-TATO",
       tlUsername: "tato",
       officerUsername: "nisa",
       criticality: "HIGH",
@@ -366,7 +366,7 @@ async function main() {
       name: "MAGIC",
       aliases: ["MAGIC Ops"],
       summary: "[DEMO] Central operations reconciliation and exception management portal.",
-      squadCode: "SQ-TATO",
+      squadCode: "TEAM-TATO",
       tlUsername: "tato",
       officerUsername: "nisa",
       criticality: "MODERATE",
@@ -376,7 +376,7 @@ async function main() {
       name: "RPA - Otomasi Distribusi Kupon Sukuk",
       aliases: ["Bot Kupon Sukuk"],
       summary: "[DEMO] Automated Sukuk coupon distribution validation and posting bot.",
-      squadCode: "SQ-FAIQ",
+      squadCode: "TEAM-FAIQ",
       tlUsername: "faiq",
       officerUsername: "andhini",
       criticality: "HIGH",
@@ -386,7 +386,7 @@ async function main() {
       name: "RPA - Settlement Disburse QRIS",
       aliases: ["Bot Settlement QRIS"],
       summary: "[DEMO] Automated merchant QRIS settlement reconciliation and disbursement workflow.",
-      squadCode: "SQ-FAIQ",
+      squadCode: "TEAM-FAIQ",
       tlUsername: "faiq",
       officerUsername: "andhini",
       criticality: "CRITICAL",
@@ -464,7 +464,7 @@ async function main() {
   }> = [
     {
       id: "20000000-0000-4000-8000-000000000101",
-      squadCode: "SQ-YAN",
+      squadCode: "TEAM-YAN",
       appCode: "MEDALLION",
       dateStr: "2026-12-22",
       category: "PROD_ISSUE",
@@ -483,7 +483,7 @@ async function main() {
     },
     {
       id: "20000000-0000-4000-8000-000000000102",
-      squadCode: "SQ-YAN",
+      squadCode: "TEAM-YAN",
       appCode: "OPICS",
       dateStr: "2026-12-23",
       category: "CHANGE",
@@ -502,7 +502,7 @@ async function main() {
     },
     {
       id: "20000000-0000-4000-8000-000000000103",
-      squadCode: "SQ-YAN",
+      squadCode: "TEAM-YAN",
       appCode: "MEDALLION",
       dateStr: "2026-12-24",
       category: "BAU",
@@ -515,7 +515,7 @@ async function main() {
     },
     {
       id: "20000000-0000-4000-8000-000000000104",
-      squadCode: "SQ-YAN",
+      squadCode: "TEAM-YAN",
       appCode: "OPICS",
       dateStr: "2026-12-21",
       category: "IMPROVEMENT",
@@ -529,7 +529,7 @@ async function main() {
     },
     {
       id: "20000000-0000-4000-8000-000000000201",
-      squadCode: "SQ-FAJAR",
+      squadCode: "TEAM-FAJAR",
       appCode: "AISYAH",
       dateStr: "2026-12-23",
       category: "PROJECT",
@@ -545,7 +545,7 @@ async function main() {
     },
     {
       id: "20000000-0000-4000-8000-000000000202",
-      squadCode: "SQ-FAJAR",
+      squadCode: "TEAM-FAJAR",
       appCode: "OMNICHANNEL",
       dateStr: "2026-12-24",
       category: "BAU",
@@ -558,7 +558,7 @@ async function main() {
     },
     {
       id: "20000000-0000-4000-8000-000000000301",
-      squadCode: "SQ-TATO",
+      squadCode: "TEAM-TATO",
       appCode: "EXA",
       dateStr: "2026-12-24",
       category: "CHANGE",
@@ -572,7 +572,7 @@ async function main() {
     },
     {
       id: "20000000-0000-4000-8000-000000000401",
-      squadCode: "SQ-FAIQ",
+      squadCode: "TEAM-FAIQ",
       appCode: "RPA-QRIS",
       dateStr: "2026-12-23",
       category: "BAU",
@@ -670,9 +670,9 @@ async function main() {
     }
   }
 
-  // 6. Seed 1 SUBMITTED Weekly Report (SQ-YAN, 2026-W52) with 1 Highlighted item for Pak Suhendra's review demo
+  // 6. Seed 1 SUBMITTED Weekly Report (TEAM-YAN, 2026-W52) with 1 Highlighted item for Pak Suhendra's review demo
   const w52 = getWeekInfoFromWeekKey("2026-W52");
-  const sqYanId = squadsByCode["SQ-YAN"].id;
+  const sqYanId = squadsByCode["TEAM-YAN"].id;
   const yanId = usersByUsername["yan"].id;
 
   const weeklyReport = await prisma.weeklyReport.upsert({
@@ -688,7 +688,7 @@ async function main() {
       weekEndDate: w52.weekEndDate,
       status: "SUBMITTED",
       executiveSummary:
-        "[DEMO] SQ-YAN completed Medallion EOD settlement tuning (cutting batch duration by >50%) and finalized OPICS 2027 holiday/FX parameters ahead of year-end closing.",
+        "[DEMO] TEAM-YAN completed Medallion EOD settlement tuning (cutting batch duration by >50%) and finalized OPICS 2027 holiday/FX parameters ahead of year-end closing.",
       submittedById: yanId,
       submittedAt: seededTimestamp,
       reviewedById: null,
@@ -703,7 +703,7 @@ async function main() {
       weekEndDate: w52.weekEndDate,
       status: "SUBMITTED",
       executiveSummary:
-        "[DEMO] SQ-YAN completed Medallion EOD settlement tuning (cutting batch duration by >50%) and finalized OPICS 2027 holiday/FX parameters ahead of year-end closing.",
+        "[DEMO] TEAM-YAN completed Medallion EOD settlement tuning (cutting batch duration by >50%) and finalized OPICS 2027 holiday/FX parameters ahead of year-end closing.",
       submittedById: yanId,
       submittedAt: seededTimestamp,
     },

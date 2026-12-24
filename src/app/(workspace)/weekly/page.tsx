@@ -67,10 +67,10 @@ export default async function WeeklyReportsPage() {
   });
 
   const scopeLabel = isAdmin
-    ? "All Squads"
+    ? "All Teams"
     : user.squad
       ? `${user.squad.code} · ${user.squad.name}`
-      : "Unassigned Squad";
+      : "Unassigned Team";
 
   return (
     <WeeklyListClient

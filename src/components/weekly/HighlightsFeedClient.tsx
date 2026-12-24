@@ -95,12 +95,12 @@ export function HighlightsFeedClient({
       <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3">
         {isAdmin && (
           <select
-            aria-label="Filter highlights by squad"
+            aria-label="Filter highlights by team"
             value={squadFilter}
             onChange={(e) => setSquadFilter(e.target.value)}
             className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-teal-700"
           >
-            <option value="ALL">All Squads</option>
+            <option value="ALL">All Teams</option>
             {squads.map((sq) => (
               <option key={sq.id} value={sq.id}>
                 {sq.code} — {sq.name}

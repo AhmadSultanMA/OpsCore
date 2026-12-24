@@ -410,7 +410,7 @@ export function AppDossierClient({
         {/* Metadata Strip */}
         <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 text-xs sm:grid-cols-3 lg:grid-cols-5">
           <div>
-            <dt className="text-slate-500">Squad</dt>
+            <dt className="text-slate-500">Team</dt>
             <dd className="mt-0.5 font-medium text-slate-900">
               <span className="font-mono">{app.squad.code}</span> ·{" "}
               {app.squad.unit.code}
@@ -418,7 +418,7 @@ export function AppDossierClient({
           </div>
 
           <div>
-            <dt className="text-slate-500">Team Lead Owner</dt>
+            <dt className="text-slate-500">TL Owner</dt>
             <dd className="mt-0.5 font-medium text-slate-900">
               {app.ownerTeamLead.displayName}
             </dd>

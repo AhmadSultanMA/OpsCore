@@ -146,7 +146,7 @@ export default async function DashboardPage() {
             </h2>
             <p className="mt-0.5 text-sm text-slate-600 tabular-nums">
               Current week: <span className="font-mono">{currentWibWeek.weekKey}</span>{" "}
-              · {squads.length} active squads · {totalApps} active applications ·{" "}
+              · {squads.length} active teams · {totalApps} active applications ·{" "}
               {pendingReports.length} weekly{" "}
               {pendingReports.length === 1 ? "report" : "reports"} awaiting review ·{" "}
               {totalHighlights} flagged{" "}
@@ -177,7 +177,7 @@ export default async function DashboardPage() {
         <section className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
             <h3 className="text-sm font-semibold text-slate-900">
-              4-Squad Portfolio &amp; Reporting Matrix
+              4-Team Portfolio &amp; Reporting Matrix
             </h3>
             <span className="text-xs text-slate-500">
               Scoped across EIAS, BCOS, and RAS
@@ -186,8 +186,8 @@ export default async function DashboardPage() {
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
-                <th className="px-5 py-3">Squad / Unit</th>
-                <th className="px-5 py-3">Team Lead</th>
+                <th className="px-5 py-3">Team / Unit</th>
+                <th className="px-5 py-3">TL</th>
                 <th className="px-5 py-3 text-right">Active Members</th>
                 <th className="px-5 py-3 text-right">Active Apps</th>
                 <th className="px-5 py-3 text-right">Pending Weekly</th>
@@ -352,7 +352,7 @@ export default async function DashboardPage() {
 
             {recentHighlights.length === 0 ? (
               <p className="rounded-lg border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500">
-                No critical highlights flagged across squads.
+                No critical highlights flagged across teams.
               </p>
             ) : (
               <div className="divide-y divide-slate-100">
@@ -468,7 +468,7 @@ export default async function DashboardPage() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold text-slate-900 tracking-tight">
-              {user.squad?.code ?? "Squad"} Operations Overview
+              {user.squad?.code ?? "Team"} Operations Overview
             </h2>
             <p className="mt-0.5 text-sm text-slate-600 tabular-nums">
               {user.squad?.name} · Current week:{" "}
@@ -534,7 +534,7 @@ export default async function DashboardPage() {
 
           <Link href="/apps" className="p-4 hover:bg-slate-50 transition-colors">
             <p className="text-xs font-medium text-slate-500">
-              Active Squad Applications
+              Active Team Applications
             </p>
             <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
               {squadAppCount}
@@ -546,7 +546,7 @@ export default async function DashboardPage() {
             className="p-4 hover:bg-slate-50 transition-colors"
           >
             <p className="text-xs font-medium text-slate-500">
-              Active Squad Members
+              Active Team Members
             </p>
             <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
               {squadMemberCount}
@@ -597,7 +597,7 @@ export default async function DashboardPage() {
 
             {pendingSubmissions.length === 0 ? (
               <p className="rounded-lg border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500">
-                All submitted daily logs in your squad have been reviewed.
+                All submitted daily logs in your team have been reviewed.
               </p>
             ) : (
               <div className="divide-y divide-slate-100">
@@ -642,7 +642,7 @@ export default async function DashboardPage() {
           <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-slate-900">
-                Squad Highlights ({recentSquadHighlights.length})
+                Team Highlights ({recentSquadHighlights.length})
               </h3>
               <Link
                 href="/highlights"
@@ -732,7 +732,7 @@ export default async function DashboardPage() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-slate-900 tracking-tight">
-            {user.squad?.code ?? "Squad"} Workspace
+            {user.squad?.code ?? "Team"} Workspace
           </h2>
           <p className="mt-0.5 text-sm text-slate-600 tabular-nums">
             Welcome, {user.displayName} · {user.squad?.name} ·{" "}
@@ -746,14 +746,14 @@ export default async function DashboardPage() {
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-teal-700 bg-teal-700 px-3.5 text-sm font-medium text-white hover:bg-teal-800"
           >
             <Activity className="h-4 w-4" aria-hidden="true" />
-            <span>Open Squad Activities</span>
+            <span>Open Team Activities</span>
           </Link>
           <Link
             href="/apps"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
           >
             <AppWindow className="h-4 w-4 text-slate-500" aria-hidden="true" />
-            <span>Squad Applications ({squadAppCount})</span>
+            <span>Team Applications ({squadAppCount})</span>
           </Link>
         </div>
       </div>
@@ -762,7 +762,7 @@ export default async function DashboardPage() {
       <section className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <Link href="/apps" className="p-4 hover:bg-slate-50 transition-colors">
           <p className="text-xs font-medium text-slate-500">
-            Squad Applications
+            Team Applications
           </p>
           <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
             {squadAppCount}
@@ -786,7 +786,7 @@ export default async function DashboardPage() {
           className="p-4 hover:bg-slate-50 transition-colors"
         >
           <p className="text-xs font-medium text-slate-500">
-            Total Squad Activities
+            Total Team Activities
           </p>
           <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
             {squadTotalActivities}
@@ -804,14 +804,14 @@ export default async function DashboardPage() {
             href="/activities"
             className="text-xs font-medium text-teal-700 hover:underline"
           >
-            Manage in Squad Activities
+            Manage in Team Activities
           </Link>
         </div>
 
         {myActionItems.length === 0 ? (
           <p className="rounded-lg border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500">
             You have no pending drafts or returned activities. Log new daily
-            work in Squad Activities.
+            work in Team Activities.
           </p>
         ) : (
           <div className="divide-y divide-slate-100">

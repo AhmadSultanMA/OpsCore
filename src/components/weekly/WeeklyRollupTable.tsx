@@ -176,7 +176,7 @@ function RollupRow({
               </span>
             ) : (
               <Badge variant="neutral" size="sm">
-                Squad-wide / General
+                Team-wide / General
               </Badge>
             )}
             {act && <ActivityCategoryBadge category={act.category} />}

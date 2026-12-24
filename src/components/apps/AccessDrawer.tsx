@@ -93,7 +93,7 @@ export function AccessDrawer({
   async function handleSave() {
     setError(null);
     if (sme1Id && sme2Id && sme1Id === sme2Id) {
-      setError("SME 1 and SME 2 must be different squad members.");
+      setError("SME 1 and SME 2 must be different team members.");
       return;
     }
 

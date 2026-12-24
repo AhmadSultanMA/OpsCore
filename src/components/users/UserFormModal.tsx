@@ -145,14 +145,14 @@ export function UserFormModal({
         isEdit
           ? `Edit ${user!.displayName}`
           : mode === "team_lead"
-            ? "Add Squad Officer"
+            ? "Add Team Officer"
             : "Create User Account"
       }
       description={
         isEdit
-          ? `Update profile details${mode === "admin" ? ", role, or squad assignment" : " for this squad officer"}.`
+          ? `Update profile details${mode === "admin" ? ", role, or team assignment" : " for this team officer"}.`
           : mode === "team_lead"
-            ? "New officer accounts are scoped to your squad and must change their password on first sign-in."
+            ? "New officer accounts are scoped to your team and must change their password on first sign-in."
             : "New accounts are created with a temporary password that must be changed on first sign-in."
       }
       size="md"
@@ -249,7 +249,7 @@ export function UserFormModal({
                 className="mt-1.5 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700 disabled:bg-slate-50"
               >
                 <option value="OFFICER">Officer</option>
-                <option value="TEAM_LEAD">Team Lead</option>
+                <option value="TEAM_LEAD">TL</option>
                 <option value="ADMIN">Admin (Dept Head)</option>
               </select>
             </div>
@@ -259,7 +259,7 @@ export function UserFormModal({
                 htmlFor="user-squad"
                 className="block text-sm font-medium text-slate-800"
               >
-                Squad
+                Team
               </label>
               <select
                 id="user-squad"
@@ -269,7 +269,7 @@ export function UserFormModal({
                 className="mt-1.5 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700 disabled:bg-slate-100 disabled:text-slate-500"
               >
                 {role === "ADMIN" ? (
-                  <option value="">All Squads (Dept Head)</option>
+                  <option value="">All Teams (Dept Head)</option>
                 ) : (
                   squads.map((sq) => (
                     <option key={sq.id} value={sq.id}>
@@ -284,17 +284,17 @@ export function UserFormModal({
           <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
             Role: <strong className="font-semibold text-slate-900">Officer</strong>
             {" · "}
-            Squad:{" "}
+            Team:{" "}
             <strong className="font-semibold text-slate-900">
-              {ownSquad ? `${ownSquad.code} — ${ownSquad.name}` : "Your Squad"}
+              {ownSquad ? `${ownSquad.code} — ${ownSquad.name}` : "Your Team"}
             </strong>
           </div>
         )}
 
         {mode === "admin" && role === "TEAM_LEAD" && (
           <p className="text-xs text-slate-600">
-            Saving as Team Lead automatically assigns this user as the active Team
-            Lead for the selected squad.
+            Saving as TL automatically assigns this user as the active TL for
+            the selected team.
           </p>
         )}
 

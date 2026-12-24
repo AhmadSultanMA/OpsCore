@@ -236,7 +236,7 @@ export function ActivityFormModal({
             ? "Edit Daily Activity"
             : "Log Daily Activity"
       }
-      description="All squad members can view logged activities. Dates and ISO weeks are anchored to Asia/Jakarta (WIB)."
+      description="All team members can view logged activities. Dates and ISO weeks are anchored to Asia/Jakarta (WIB)."
       size="lg"
     >
       <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
@@ -250,7 +250,7 @@ export function ActivityFormModal({
               aria-hidden="true"
             />
             <div>
-              <p className="font-semibold">Team Lead Feedback</p>
+              <p className="font-semibold">TL Feedback</p>
               <p className="mt-0.5 text-xs text-amber-900">
                 {activity.reviewComment}
               </p>
@@ -292,7 +292,7 @@ export function ActivityFormModal({
               htmlFor="act-squad"
               className="block text-xs font-medium text-slate-700"
             >
-              Squad
+              Team
             </label>
             <select
               id="act-squad"
@@ -388,7 +388,7 @@ export function ActivityFormModal({
               onChange={(e) => setApplicationId(e.target.value)}
               className="mt-1 block h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700"
             >
-              <option value="">Squad-wide / General</option>
+              <option value="">Team-wide / General</option>
               {scopedApps.map((app) => (
                 <option key={app.id} value={app.id}>
                   {app.code} — {app.name}
@@ -548,7 +548,7 @@ export function ActivityFormModal({
               disabled={Boolean(submitting)}
               value={resubmissionNote}
               onChange={(e) => setResubmissionNote(e.target.value)}
-              placeholder="Summarize what you updated for your Team Lead's re-approval"
+              placeholder="Summarize what you updated for your TL's re-approval"
               className="mt-1 block h-9 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700"
             />
           </div>
@@ -557,8 +557,8 @@ export function ActivityFormModal({
         <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
           <Info className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
           <span>
-            Highlight / Critical flags are set only by the Team Lead inside
-            Weekly Reports.
+            Highlight / Critical flags are set only by the TL inside Weekly
+            Reports.
           </span>
         </div>
 
